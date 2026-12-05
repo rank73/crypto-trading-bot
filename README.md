@@ -46,4 +46,4 @@ python main.py                    # runs according to `mode` in config.yaml (def
 
 ## Status
 
-Research code with a large amount of experimental history in its docs. Some modules and docs refer to workflows from the author's own environment; expect rough edges. No license has been added yet, so all rights are reserved by default.
+Research code with a large amount of experimental history in its docs. Some modules and docs refer to workflows from the author's own environment; expect rough edges. Released under the MIT License (see LICENSE).
