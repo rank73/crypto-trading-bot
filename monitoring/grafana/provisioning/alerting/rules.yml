@@ -1,0 +1,151 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: paper_soak_grafana
+    folder: Paper Soak
+    interval: 1m
+    rules:
+      - uid: champion-watcher-unhealthy
+        title: ChampionSignalWatcherUnhealthy
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: Prometheus
+            model:
+              expr: champion_signal_watcher_healthy{arm="champion_bc72h_progress_dynamic"}
+              refId: A
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              type: reduce
+              expression: A
+              reducer: last
+              refId: B
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator: { params: [1], type: lt }
+                  operator: { type: and }
+                  reducer: { type: last }
+              refId: C
+        noDataState: Alerting
+        execErrState: Alerting
+        for: 5m
+        annotations:
+          summary: "Champion signal watcher unhealthy"
+          description: "watch_champion_human is not tailing the arm-specific paper_signals jsonl."
+        labels:
+          severity: warning
+
+      - uid: champion-equity-drift-high
+        title: ChampionEquityDriftHigh
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: Prometheus
+            model:
+              expr: abs(champion_equity_drift_usd{arm!~"sacred.*"})
+              refId: A
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              type: reduce
+              expression: A
+              reducer: last
+              refId: B
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator: { params: [25], type: gt }
+                  operator: { type: and }
+                  reducer: { type: last }
+              refId: C
+        noDataState: OK
+        execErrState: Alerting
+        for: 10m
+        annotations:
+          summary: "Champion equity drift > $25"
+          description: "total_balance vs expected_equity mismatch — check harness accounting."
+        labels:
+          severity: warning
+
+      - uid: champion-kill-switch
+        title: ChampionKillSwitchActive
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: Prometheus
+            model:
+              expr: champion_kill_switch_active{arm="champion_bc72h_progress_dynamic"}
+              refId: A
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              type: reduce
+              expression: A
+              reducer: last
+              refId: B
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator: { params: [0], type: gt }
+                  operator: { type: and }
+                  reducer: { type: last }
+              refId: C
+        noDataState: OK
+        execErrState: Alerting
+        for: 1m
+        annotations:
+          summary: "Champion kill switch ACTIVE"
+        labels:
+          severity: critical
+
+      - uid: champion-trailing-dominance
+        title: ChampionTrailingExitDominance
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 86400, to: 0 }
+            datasourceUid: Prometheus
+            model:
+              expr: |
+                sum(increase(champion_trades_closed_total{arm="champion_bc72h_progress_dynamic", exit_reason="trailing_stop"}[24h]))
+                /
+                clamp_min(sum(increase(champion_trades_closed_total{arm="champion_bc72h_progress_dynamic"}[24h])), 1)
+              refId: A
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              type: reduce
+              expression: A
+              reducer: last
+              refId: B
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator: { params: [0.5], type: gt }
+                  operator: { type: and }
+                  reducer: { type: last }
+              refId: C
+        for: 30m
+        annotations:
+          summary: "Trailing stops > 50% of exits in 24h"
+          description: "Possible trailing unit regression or micro-scalp churn — compare to H1 exit mix."
+        labels:
+          severity: warning

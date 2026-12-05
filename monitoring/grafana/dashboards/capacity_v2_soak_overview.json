@@ -1,0 +1,1532 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "uid": "capacity-v2-soak-overview",
+  "title": "Capacity V2 Paper Soak",
+  "tags": [
+    "capacity_v2",
+    "paper_soak",
+    "micro"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 4,
+  "refresh": "30s",
+  "time": {
+    "from": "now-12h",
+    "to": "now"
+  },
+  "links": [
+    {
+      "title": "Champion Paper Soak (isolated \u2014 do not mix)",
+      "type": "link",
+      "url": "/d/paper-soak-overview/paper-soak-overview"
+    }
+  ],
+  "panels": [
+    {
+      "type": "row",
+      "title": "Health (arm=champion_micro_15m_cap_v2 \u00b7 book=capacity_v2 \u00b7 :9103)",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 100,
+      "collapsed": false
+    },
+    {
+      "id": 1,
+      "title": "Process up",
+      "type": "stat",
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 0,
+        "y": 1
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "targets": [
+        {
+          "expr": "micro_soak_process_up{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\"}",
+          "legendFormat": "up",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "DOWN",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "UP",
+                  "color": "green"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "Status age (s)",
+      "type": "stat",
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 3,
+        "y": 1
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "targets": [
+        {
+          "expr": "micro_soak_status_age_seconds{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\"}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 120
+              },
+              {
+                "color": "red",
+                "value": 300
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "Equity (reported)",
+      "type": "stat",
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 6,
+        "y": 1
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "targets": [
+        {
+          "expr": "micro_soak_equity{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\"}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "decimals": 2
+        }
+      }
+    },
+    {
+      "id": 50,
+      "title": "Unrealized PnL",
+      "type": "stat",
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 9,
+        "y": 1
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "targets": [
+        {
+          "expr": "micro_soak_unrealized_pnl{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\"}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "decimals": 2
+        }
+      }
+    },
+    {
+      "id": 4,
+      "title": "Realized PnL",
+      "type": "stat",
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 12,
+        "y": 1
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "targets": [
+        {
+          "expr": "micro_soak_realized_pnl{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\"}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "decimals": 2
+        }
+      }
+    },
+    {
+      "id": 5,
+      "title": "Open positions",
+      "type": "stat",
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 15,
+        "y": 1
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "targets": [
+        {
+          "expr": "micro_soak_open_positions{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\"}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Closed trades",
+      "type": "stat",
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 18,
+        "y": 1
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "targets": [
+        {
+          "expr": "micro_soak_closed_trades{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\"}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 51,
+      "title": "Equity drift ($)",
+      "type": "stat",
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 21,
+        "y": 1
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "targets": [
+        {
+          "expr": "champion_equity_drift_usd{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\"}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 50
+              }
+            ]
+          }
+        }
+      },
+      "description": "Reported equity \u2212 expected (init+realized+unrealized). Non-zero after restart can indicate harness double-count of deployed notional."
+    },
+    {
+      "type": "row",
+      "title": "Soak gates",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 5
+      },
+      "id": 104,
+      "collapsed": false
+    },
+    {
+      "id": 52,
+      "title": "Kill switch",
+      "type": "stat",
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 0,
+        "y": 6
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "targets": [
+        {
+          "expr": "champion_kill_switch_active{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\"}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "OFF",
+                  "color": "green"
+                },
+                "1": {
+                  "text": "ON",
+                  "color": "red"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": 53,
+      "title": "Daily loss CB",
+      "type": "stat",
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 4,
+        "y": 6
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "targets": [
+        {
+          "expr": "champion_daily_loss_triggered{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\"}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "OK",
+                  "color": "green"
+                },
+                "1": {
+                  "text": "TRIPPED",
+                  "color": "red"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": 54,
+      "title": "Ledger drift flag",
+      "type": "stat",
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 8,
+        "y": 6
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "targets": [
+        {
+          "expr": "champion_ledger_status_drift{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\"}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "OK",
+                  "color": "green"
+                },
+                "1": {
+                  "text": "DRIFT",
+                  "color": "orange"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": 55,
+      "title": "Drawdown %",
+      "type": "stat",
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 12,
+        "y": 6
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "targets": [
+        {
+          "expr": "champion_drawdown_pct{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\"}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 5
+              },
+              {
+                "color": "red",
+                "value": 10
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 56,
+      "title": "Max open age (h)",
+      "type": "stat",
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 16,
+        "y": 6
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "targets": [
+        {
+          "expr": "champion_max_open_position_age_hours{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\"}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "h",
+          "decimals": 1
+        }
+      }
+    },
+    {
+      "id": 57,
+      "title": "Deployed entry notional",
+      "type": "stat",
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 20,
+        "y": 6
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "targets": [
+        {
+          "expr": "champion_deployed_entry_notional{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\"}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "decimals": 2
+        }
+      }
+    },
+    {
+      "type": "row",
+      "title": "Equity curve & risk",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 10
+      },
+      "id": 101,
+      "collapsed": false
+    },
+    {
+      "id": 10,
+      "title": "Equity (capacity_v2 only)",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 11
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "targets": [
+        {
+          "expr": "micro_soak_equity{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\"}",
+          "legendFormat": "equity",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD"
+        }
+      }
+    },
+    {
+      "id": 11,
+      "title": "Realized / unrealized PnL",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 11
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "targets": [
+        {
+          "expr": "micro_soak_realized_pnl{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\"}",
+          "legendFormat": "realized",
+          "refId": "A"
+        },
+        {
+          "expr": "micro_soak_unrealized_pnl{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\"}",
+          "legendFormat": "unrealized",
+          "refId": "B"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD"
+        }
+      }
+    },
+    {
+      "id": 58,
+      "title": "Drawdown & equity drift",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 11
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "targets": [
+        {
+          "expr": "champion_drawdown_pct{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\"}",
+          "legendFormat": "drawdown %",
+          "refId": "A"
+        },
+        {
+          "expr": "champion_equity_drift_usd{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\"}",
+          "legendFormat": "equity drift $",
+          "refId": "B"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 2
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "drawdown %"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "left"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "equity drift $"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "currencyUSD"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "row",
+      "title": "Funnel, rejections & health",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 19
+      },
+      "id": 102,
+      "collapsed": false
+    },
+    {
+      "id": 20,
+      "title": "Signal funnel (live counters)",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 20
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "targets": [
+        {
+          "expr": "champion_signals_unique_15m{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\"}",
+          "legendFormat": "unique_15m",
+          "refId": "A"
+        },
+        {
+          "expr": "champion_session_signals_in{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\"}",
+          "legendFormat": "session_signals",
+          "refId": "B"
+        },
+        {
+          "expr": "champion_entries_opened{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\"}",
+          "legendFormat": "entries_opened",
+          "refId": "C"
+        },
+        {
+          "expr": "champion_exits_triggered{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\"}",
+          "legendFormat": "exits",
+          "refId": "D"
+        },
+        {
+          "expr": "champion_rejections_total{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\"}",
+          "legendFormat": "rejections",
+          "refId": "E"
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "title": "Rejections breakdown",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 20
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "targets": [
+        {
+          "expr": "champion_rejections_risk{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\"}",
+          "legendFormat": "risk",
+          "refId": "A"
+        },
+        {
+          "expr": "champion_rejections_low_confidence{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\"}",
+          "legendFormat": "low_conf",
+          "refId": "B"
+        },
+        {
+          "expr": "champion_rejections_duplicate_side{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\"}",
+          "legendFormat": "dup_side",
+          "refId": "C"
+        },
+        {
+          "expr": "champion_rejections_max_concurrent{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\"}",
+          "legendFormat": "max_conc/capacity",
+          "refId": "D"
+        },
+        {
+          "expr": "champion_rejections_order_size{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\"}",
+          "legendFormat": "order_size",
+          "refId": "E"
+        },
+        {
+          "expr": "champion_rejections_other{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\"}",
+          "legendFormat": "other",
+          "refId": "F"
+        },
+        {
+          "expr": "champion_rejection_rate_pct{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\"}",
+          "legendFormat": "rate_pct",
+          "refId": "G"
+        }
+      ]
+    },
+    {
+      "id": 59,
+      "title": "Health (errors / status age)",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 20
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "targets": [
+        {
+          "expr": "champion_loop_errors{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\"}",
+          "legendFormat": "loop_errors",
+          "refId": "A"
+        },
+        {
+          "expr": "champion_connector_errors{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\"}",
+          "legendFormat": "connector_errors",
+          "refId": "B"
+        },
+        {
+          "expr": "champion_status_age_seconds{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\"}",
+          "legendFormat": "status_age_s",
+          "refId": "C"
+        },
+        {
+          "expr": "champion_partial_fills{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\"}",
+          "legendFormat": "partial_fills",
+          "refId": "D"
+        }
+      ]
+    },
+    {
+      "id": 60,
+      "title": "Positions & hold clock",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 28
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "targets": [
+        {
+          "expr": "champion_open_positions{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\"}",
+          "legendFormat": "open",
+          "refId": "A"
+        },
+        {
+          "expr": "champion_open_positions_by_regime{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\"}",
+          "legendFormat": "open {{regime}}",
+          "refId": "B"
+        },
+        {
+          "expr": "champion_max_open_position_age_hours{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\"}",
+          "legendFormat": "max age h",
+          "refId": "C"
+        },
+        {
+          "expr": "champion_position_hold_remaining_hours{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\"}",
+          "legendFormat": "{{position_id}} hold left",
+          "refId": "D"
+        }
+      ]
+    },
+    {
+      "id": 61,
+      "title": "Per-position unrealized PnL",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 28
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "targets": [
+        {
+          "expr": "champion_position_unrealized_pnl{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\"}",
+          "legendFormat": "{{position_id}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "decimals": 2
+        }
+      }
+    },
+    {
+      "type": "row",
+      "title": "Open book (geometry)",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 36
+      },
+      "id": 105,
+      "collapsed": false
+    },
+    {
+      "id": 70,
+      "title": "Open positions book (SL/TP/strategy)",
+      "type": "table",
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 37
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "capacity-api"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "url": "/api/open_book",
+          "url_options": {
+            "method": "GET"
+          },
+          "parser": "backend",
+          "root_selector": "$",
+          "columns": [
+            {
+              "selector": "position_id",
+              "text": "Position",
+              "type": "string"
+            },
+            {
+              "selector": "symbol",
+              "text": "Symbol",
+              "type": "string"
+            },
+            {
+              "selector": "side",
+              "text": "Side",
+              "type": "string"
+            },
+            {
+              "selector": "regime",
+              "text": "Regime",
+              "type": "string"
+            },
+            {
+              "selector": "strategy",
+              "text": "Strategy",
+              "type": "string"
+            },
+            {
+              "selector": "entry_timestamp",
+              "text": "Entry Time",
+              "type": "string"
+            },
+            {
+              "selector": "entry_price",
+              "text": "Entry",
+              "type": "number"
+            },
+            {
+              "selector": "mark_price",
+              "text": "Mark",
+              "type": "number"
+            },
+            {
+              "selector": "stop_loss",
+              "text": "SL",
+              "type": "number"
+            },
+            {
+              "selector": "take_profit",
+              "text": "TP",
+              "type": "number"
+            },
+            {
+              "selector": "notional",
+              "text": "Notional",
+              "type": "number"
+            },
+            {
+              "selector": "unrealized_pnl",
+              "text": "Unrealized PnL",
+              "type": "number"
+            },
+            {
+              "selector": "confidence",
+              "text": "Conf",
+              "type": "number"
+            },
+            {
+              "selector": "age_hours",
+              "text": "Age (h)",
+              "type": "number"
+            },
+            {
+              "selector": "hold_left_hours",
+              "text": "Hold Left (h)",
+              "type": "number"
+            },
+            {
+              "selector": "sl_dist_pct",
+              "text": "SL Dist %",
+              "type": "number"
+            },
+            {
+              "selector": "tp_dist_pct",
+              "text": "TP Dist %",
+              "type": "number"
+            }
+          ]
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Unrealized PnL"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "currencyUSD"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Entry"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Mark"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          }
+        ]
+      },
+      "description": "From capacity_v2 exporter :9103 (not champion :9101)."
+    },
+    {
+      "id": 71,
+      "title": "Price ladder (entry / mark / SL / TP)",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 47
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "targets": [
+        {
+          "expr": "last_over_time(champion_position_entry_price{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\"}[5m])",
+          "legendFormat": "{{position_id}} entry",
+          "refId": "A"
+        },
+        {
+          "expr": "last_over_time(champion_position_mark_price{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\"}[5m])",
+          "legendFormat": "{{position_id}} mark",
+          "refId": "B"
+        },
+        {
+          "expr": "last_over_time(champion_position_stop_loss{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\"}[5m])",
+          "legendFormat": "{{position_id}} SL",
+          "refId": "C"
+        },
+        {
+          "expr": "last_over_time(champion_position_take_profit{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\"}[5m])",
+          "legendFormat": "{{position_id}} TP",
+          "refId": "D"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "decimals": 1
+        }
+      }
+    },
+    {
+      "id": 72,
+      "title": "Cushion to stop (%)",
+      "type": "bargauge",
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 12,
+        "y": 47
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "targets": [
+        {
+          "expr": "last_over_time(champion_position_sl_distance_pct{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\"}[5m])",
+          "legendFormat": "{{position_id}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 2
+              },
+              {
+                "color": "green",
+                "value": 4
+              }
+            ]
+          }
+        }
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true
+      }
+    },
+    {
+      "id": 73,
+      "title": "Distance to TP (%)",
+      "type": "bargauge",
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 18,
+        "y": 47
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "targets": [
+        {
+          "expr": "last_over_time(champion_position_tp_distance_pct{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\"}[5m])",
+          "legendFormat": "{{position_id}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 3
+              },
+              {
+                "color": "orange",
+                "value": 6
+              }
+            ]
+          }
+        }
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true
+      }
+    },
+    {
+      "type": "row",
+      "title": "Closed trades & MICRO_ABOVE_BE KPIs",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 55
+      },
+      "id": 103,
+      "collapsed": false
+    },
+    {
+      "id": 30,
+      "title": "Net PnL by window",
+      "type": "stat",
+      "gridPos": {
+        "h": 5,
+        "w": 8,
+        "x": 0,
+        "y": 56
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "targets": [
+        {
+          "expr": "micro_soak_net_pnl{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\",window=\"7d\"}",
+          "legendFormat": "7d",
+          "refId": "A"
+        },
+        {
+          "expr": "micro_soak_net_pnl{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\",window=\"14d\"}",
+          "legendFormat": "14d",
+          "refId": "B"
+        },
+        {
+          "expr": "micro_soak_net_pnl{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\",window=\"30d\"}",
+          "legendFormat": "30d",
+          "refId": "C"
+        },
+        {
+          "expr": "micro_soak_net_pnl{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\",window=\"all\"}",
+          "legendFormat": "all",
+          "refId": "D"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "decimals": 2
+        }
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 31,
+      "title": "pct \u2265 0.40% tech-win (all)",
+      "type": "stat",
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 8,
+        "y": 56
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "targets": [
+        {
+          "expr": "micro_soak_pct_tech_win{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\",window=\"all\"}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1
+        }
+      }
+    },
+    {
+      "id": 32,
+      "title": "Fee drag ratio (all)",
+      "type": "stat",
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 12,
+        "y": 56
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "targets": [
+        {
+          "expr": "micro_soak_fee_drag_ratio{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\",window=\"all\"}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 3,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 0.5
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 33,
+      "title": "protect_1m rate % (expect ~0)",
+      "type": "stat",
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 16,
+        "y": 56
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "targets": [
+        {
+          "expr": "micro_soak_protect_1m_rate{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\",window=\"all\"}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1
+        }
+      }
+    },
+    {
+      "id": 34,
+      "title": "1m overlay exit rate % (expect ~0)",
+      "type": "stat",
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 20,
+        "y": 56
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "targets": [
+        {
+          "expr": "micro_soak_overlay_1m_rate{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\",window=\"all\"}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1
+        }
+      }
+    },
+    {
+      "id": 40,
+      "title": "Exit reasons (ledger \u2014 empty until first close)",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 61
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "targets": [
+        {
+          "expr": "micro_soak_exit_reason_total{arm=\"champion_micro_15m_cap_v2\",book=\"capacity_v2\"}",
+          "legendFormat": "{{exit_reason}}",
+          "refId": "A"
+        }
+      ],
+      "description": "No series until closed ledger has trades \u2014 not a scrape error."
+    },
+    {
+      "id": 74,
+      "title": "Closed trade history",
+      "type": "table",
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 61
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "capacity-api"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "url": "/api/closed_trades?limit=100",
+          "url_options": {
+            "method": "GET"
+          },
+          "parser": "backend",
+          "root_selector": "$",
+          "columns": [
+            {
+              "selector": "position_id",
+              "text": "Position",
+              "type": "string"
+            },
+            {
+              "selector": "side",
+              "text": "Side",
+              "type": "string"
+            },
+            {
+              "selector": "regime",
+              "text": "Regime",
+              "type": "string"
+            },
+            {
+              "selector": "strategy",
+              "text": "Strategy",
+              "type": "string"
+            },
+            {
+              "selector": "exit_reason",
+              "text": "Exit",
+              "type": "string"
+            },
+            {
+              "selector": "entry_timestamp",
+              "text": "Entry Time",
+              "type": "string"
+            },
+            {
+              "selector": "closed_at",
+              "text": "Closed At",
+              "type": "string"
+            },
+            {
+              "selector": "entry_price",
+              "text": "Entry",
+              "type": "number"
+            },
+            {
+              "selector": "exit_price",
+              "text": "Exit",
+              "type": "number"
+            },
+            {
+              "selector": "pnl",
+              "text": "Net PnL",
+              "type": "number"
+            },
+            {
+              "selector": "return_pct",
+              "text": "Return %",
+              "type": "number"
+            },
+            {
+              "selector": "hold_hours",
+              "text": "Hold (h)",
+              "type": "number"
+            }
+          ]
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "description": "From capacity_v2 exporter :9103 closed ledger."
+    },
+    {
+      "id": 75,
+      "title": "Notes",
+      "type": "text",
+      "gridPos": {
+        "h": 4,
+        "w": 24,
+        "x": 0,
+        "y": 68
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "**Isolation:** This dashboard only queries `arm=champion_micro_15m_cap_v2` + `book=capacity_v2` (exporter **:9103**). Do not mix with champion **:9101**.\n\n**Known data quirks:** Equity may show inflated after restore (`equity drift` \u2248 deployed notional) \u2014 trust unrealized + open book for MTM. Session funnel counters reset on soak restart; open book restores from ledger.\n\n**Empty exit panels:** Expected while `closed_trades=0` (swing SL/TP + 336h max hold)."
+      }
+    }
+  ]
+}

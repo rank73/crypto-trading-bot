@@ -1,0 +1,49 @@
+apiVersion: 1
+
+# Grafana contact points for paper soak alerts.
+#
+# UK phone: Grafana has no built-in MMS/SMS. Use one of:
+#   - Twilio SMS webhook (recommended for +44 numbers)
+#   - Email-to-SMS gateway (carrier-specific, unreliable)
+#   - Slack/Telegram mobile apps (free, instant on phone)
+#   - Grafana OnCall (paid, includes SMS)
+#
+# Twilio setup: create a Contact point → Webhook in Grafana UI, or uncomment
+# the twilio-sms block below after setting env vars in docker-compose.
+
+contactPoints:
+  - orgId: 1
+    name: soak-email
+    receivers:
+      - uid: soak-email-receiver
+        type: email
+        settings:
+          # Override in Grafana UI or set GRAFANA_ALERT_EMAIL + GF_SMTP_* in docker-compose
+          addresses: "$GRAFANA_ALERT_EMAIL"
+        disableResolveMessage: false
+
+  # Telegram: run scripts/launch_telegram_alert_webhook.sh on the host (port 9108).
+  - orgId: 1
+    name: soak-telegram
+    receivers:
+      - uid: soak-telegram-receiver
+        type: webhook
+        settings:
+          url: http://host.docker.internal:9108/
+          httpMethod: POST
+        disableResolveMessage: false
+
+policies:
+  - orgId: 1
+    receiver: soak-telegram
+    group_by: ["alertname", "arm"]
+    group_wait: 30s
+    group_interval: 5m
+    repeat_interval: 4h
+    routes:
+      - receiver: soak-telegram
+        matchers:
+          - severity = critical
+        repeat_interval: 1h
+        continue: true
+      # Email disabled until GF_SMTP_* is configured (avoids alertmanager log spam).

@@ -1,0 +1,18 @@
+[Unit]
+Description=Paper soak monitoring (Prometheus exporter + Telegram Grafana alerts)
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+Environment=PATH=<conda>/bin:/usr/local/bin:/usr/bin:/bin
+Environment=METRICS_INCLUDE_SACRED=1
+# Paths rewritten to actual ROOT by scripts/install_paper_soak_monitoring_service.sh
+WorkingDirectory=.
+ExecStart=./scripts/launch_paper_soak_monitoring.sh start
+ExecStop=./scripts/launch_paper_soak_monitoring.sh stop
+TimeoutStartSec=120
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,154 @@
+# regime_to_best_cell.yaml - Wave 1 Final Clean Snapshot (stochastic family)
+# Updated 2026-06-25 by SCRE_Wave1FinalSynth after all cells, refiner, executor, innovator, validator, curator
+# Per regime: recommendation (adopt/continue_iterating/archive), utility, best_config, key_challenge, non_rigid (0-1), LV_status
+# One-knob default throughout. Non-rigid only via Innovator+Validator (max 1 per cell). Template style used in all per_cell/refiner/executor.
+# All 4 regimes (bear_chop, bear_trend, high_vol_chaos, low_vol_ranging) + stochrsi where natural/rarer tested (bear_chop, high_vol_chaos, low_vol archived).
+# WAVE1_COMPLETE: see WAVE1_COMPLETE_SUMMARY_20260625.md + all per_cell_*.md + cell_*_matrix.md + regime_strat_parameters_matrix.md
+# Constraints confirmed: one-knob, Validator gates (LV + promising/solid), template adherence, rarer stochrsi fully tested (promising in chop, edge in HV, archive LV).
+# Handoff: Wave 1 synth done. Ready for Phase B or live ONLY after (hvc needs hundreds n accum + re-gate; no live deploy yet).
+# Phase B prep started 2026-06-25: see coordination_log (Phase B section) + docs/PhaseB_prep_outline.md. Focus: selector integration (yaml -> bot), paper/live tests of candidates, parallel hvc accum, expansion to other strats, funding/optimization per roadmaps. Use yaml for HMM -> best_config + knobs.
+# Phase B prep started 2026-06-25: see coordination_log (Phase B section) + docs/PhaseB_prep_outline.md. Focus: selector integration (yaml -> bot), paper/live tests of candidates, parallel hvc accum, expand matrix to other strats (MA/RSI etc), funding/optimization per roadmaps.
+# Phase B prep started 2026-06-25 (see coordination_log Phase B section + docs/PhaseB_prep_outline.md): selector integration, paper/live tests of candidates, hvc accum parallel, expand to other strats/ensemble. Use yaml for HMM -> best_config + knobs.
+# Phase B prep started 2026-06-25: see coordination_log (Phase B section) and docs/PhaseB_prep_outline.md. Selector integration, paper tests, hvc accum parallel, expansion.
+# Phase B FINAL CURATOR SYNC 20260625 (B2/B4 post): B-2 paper soak+3way COMPLETE PASS handoff live for bear_chop.stochastic + bear_trend.stochastic (rich anchors paper_stoch_minimal_v0; harness parity + gates LV/fid/vol/no-reg all PASS). low_vol_ranging.stochastic B-2 3way PASS (protection). HVC power n=171 (stoch57/rsi32 wr~40-42) B-1 advanced. B-4 ensemble+funding test: promising bc (n+2-3 lift preserved, funding drag modest -7..-12 LV-neutral, bt 0 reg; orthogonal). RSI bc pending scale/expand (B3 promising lift). Selector verified + snapshot. All B-2 stoch paper gated. See phaseb_*_B2*.md + phaseb_b4_*.md + outline + matrix. Handoff: B4 scale or live prep. Constraints recap: one-knob, sacred LV fid, research only.
+# PhaseB_Selector_Promote_Wire (post ens fix 20260625): research_ensemble_bc_bt_v0 now default best for bear_chop.stochastic. Highest ROI bc focus. Selector get_best_for_regime('bear_chop') returns ens yaml. Harness/paper post-alloc-fix shows n+3 clean stoch lift in bc. Prepare for core (StrategyManager / paper runner / engine config load by HMM label). Update snapshot/docs/outline/todos. One-knob research. See phaseb_selector_ens_promote_20260625.md + handoff.
+# Full_Live_Soak_Execute 20260625 COMPLETE (PhaseB highest ROI bc ens): full (not shadow) soak via selector + phaseb_paper_runner/harness--paper/test_180day on research_ensemble_bc_bt_v0 (bc ens 0.65/0.35) + paper_stoch_minimal (lv) + funding ON; rich 2024 Mar-Aug + 2026 windows; sacred max_volume parallel; live_regime sim + wiring; detailed export; bucketer (n/wr/pnl/fid/funding_impact vs priors); harness parity true 207t+97.91 bc / 164t 2026; test 235t+25.57; LV n42 wr42.9 +69.88 funding tracked; fid100; gates LV/fid/parity/funding/selector PASS; metrics parity vs sacred; report phaseb_full_live_soak_20260625.md + globals updated. Handoff: full live (testnet/real) or next (opt/more strats). Repro exact, constraints strict. Highest ROI bc first. See report + handoff.
+# Selector draft ready (2026-06-25): scripts/research/regime_selector.py (load + get_best_for_regime(regime, strat) + recommend_for_paper_test(hmm_label) + snapshot). Use as source for HMM->best_config in paper/live integration (B-0). One-knob default; non_rigid flags respected. Re-validate after hvc power.
+# B-0 bear_chop validated PASS 2026-06-25 (Curator_PhaseB sync): bear_chop.stochastic n27 wr55.6 util2.5 LV_PASS fid100 paper_stoch_minimal selector confirmed. See phaseb_bear_chop_stochastic_B0_validator_20260625.md + updated matrix + coord log. Spawns for hvc + bear_trend active. Use selector for recs.
+# PhaseB Selector Promote Wire 20260625 (post ens fix): bear_chop.stochastic best_config = research_ensemble_bc_bt_v0.yaml (bc ens 0.65 stoch + 0.35 rsi; post-alloc-fix harness lift n+3 clean). Selector now defaults ens for chop (highest ROI). get_best_for_regime('bear_chop') -> ens. Wiring notes added. Snapshot/docs updated. Handoff live prep.
+# LivePrep_Execute 20260625 COMPLETE: selector shadow/harness/test + live_regime runs on ens bc + paper LV (2026 recent + configs); alloc/weights/funding verified (ens 0.65/0.35 funding true); bucketer bc/LV; parity PASS; report written; updates to coord/outline/todo; gates recap in report. Handoff if ready. live prep exec started/complete. Full live handoff ready. See phaseb_live_prep_execute_20260625.md.
+
+bear_chop:
+  stochastic:
+    strat: stochastic
+    status: promising (high ROI)
+    recommendation: adopt (v3_rap ens post H1/WF/MC 20260627)
+    utility: 2.91 (full 2024 bc.stoch; vs 2.5 baseline)
+    best_config: experiments/configs/research/research_phaseb_opt_bc_v3_rap.yaml
+    key_challenge: "H1/WF overall matches minimal (bc lift on full-2024 cell only); Mar-Aug sub-window under-powers bc cell — use full calendar year for bucketer gates"
+    non_rigid: 1
+    non_rigid_desc: "stochrsi dedicated (rarer mean-rev) + ens weights for bc (0.65/0.35) as primary for chop"
+    LV_status: pass (n decent in run ~61, no regression vs anchors)
+    note: "27n wr55.6% +32.67 pnl sl40.7 in 2024 rich (010812) single. B-2 3-way COMPLETE 20260625: ... handoff PASSES. B4 ens/fund note: promising bc (sim n+2-3). **Ens_HarnessConfirm 20260625**: research_ensemble_bc_bt_v0 harness 235t identical to single (bypass). **Ens_AllocationFix 20260625**: patches (strict enabled, weight-only scale, config resolve/prune in runner) make weights effective. Post-fix harness paper rich Mar-Aug: 207t +97.91 wr44% PASS parity true. bc n=41 clean 'stochastic' only (was mixed pre), n+3 lift vs pre bc n38; debug only stoch signals. B4 sim n+2-3 + this harness confirmation. Gates: effect PASS, n+ lift observable in paper, funding ON, LV neutral, fid100, parity. bc ens now effective. **PhaseB_Selector_Promote_Wire (post ens fix)**: research_ensemble_bc_bt_v0 promoted as default for bear_chop.stochastic (ens weights effective, highest ROI bc focus, one-knob). Selector get_best_for_regime('bear_chop') now returns ens yaml; StrategyManager/paper runner honor. ens promoted for bc (post-fix harness lift n+3 clean); selector now prefers ens for chop. **Ens_Bc_3way_Validation 20260625**: fresh rich Mar-Aug CAND ens bt vector == BASE paper_stoch bt slice (bc stoch n=7 wr28.6% -6.23 identical; overall 235t +25.57 wr38.3%). LV n42 wr42.9 retention PASS. Harness prior parity same. fid100. Gates mostly PASS (LV/fid/parity/funding/Wilson); volume/power PARTIAL (slice n=7 bc stoch low vs full sacred 27 or B4 union n+52). Config 'rsi'->'rsi_mean_reversion' alloc fix applied. Deltas: no new bc stoch lift in this bt slice vs paper (same n); harness stoch subset ~17 wr52.9 +4.93 promise; B4 sim union n+ lift. Rec: promote ens yaml for bc (strong parity + prior sims + allocation effective; slice volume low) or iterate vector bt lift/rsi trigger. Selector default ens for chop. See phaseb_ens_bc_3way_20260625.md + reports. Handoff: wiring + live prep."
+  stochrsi:
+    strat: stochrsi
+    status: promising (rarer, non-rigid)
+    recommendation: continue_iterating / test dedicated
+    utility: 2.14
+    best_config: experiments/configs/paper_stochrsi_base_v0.yaml (dedicated base per Innovator)
+    key_challenge: "Upstream tags dominant but lower adverse 30.4% vs stoch 51.9%; pos-dominant prior"
+    non_rigid: 1
+    non_rigid_desc: "Dedicated stochrsi base + one-knob (mtf/upstream) for chop mean-rev edge"
+    LV_status: pass (context in stoch run; slice n23)
+    note: "23n wr56.5% +23.75 pnl sl43.5 util2.14 (010812 slice); lower adverse. Rarer mean-rev edge in chop. Non-rigid via Innovator+Validator. Refiner: upstream/mtf one-knob. See per_cell_bear_chop_stochrsi_20260625.md"
+  ma:
+    strat: ma
+    status: weak (trend strat in chop)
+    recommendation: archive (or low priority continue research other windows/knobs)
+    utility: 0.0
+    best_config: experiments/configs/research/research_bear_chop_ma_minimal.yaml (B3 one-knob)
+    key_challenge: "High SL 63.6% even with tight conf 0.65 + fast periods 8/25; prior_neg 100% SL; n small 11 but negative pnl -20.3 wr36.4 (prior_pos only 57%); adverse low but prior drag fatal. MA (trend) mismatch for bear_chop regime."
+    non_rigid: 0
+    non_rigid_desc: "N/A (one-knob tested: conf_gate + periods; no lift vs stoch 2.5 util). Suggest try ma in bear_trend instead."
+    LV_status: context pass (overall run positive small; cell specific not applicable)
+    note: "PhaseB B-3 expansion 20260625: n11 wr36.4% sl63.6 pnl-20.3 util0 fid100 on rich 2024 (backtest_trades_20260625_124855). One-knob (bear_chop conf=0.65, ma 8/25 fast). Bucketer: prior_pos 57%wr only driver, negs 0%; high_sl diag. vs stoch bear_chop 55.6%+32 util2.5. Rec: archive ma for chop. See phaseb_bear_chop_MA_B3_expansion_20260625.md + matrix row."
+  rsi:
+    strat: rsi
+    status: weak (no volume in chop; low trigger rate; scale 20260625 n6@66.7 util1.07 in tilt rich Jul-Aug vs anchor stoch n3@33 util0 slice win but n power <8-12 vs stoch global util2.5 n27@55.6)
+    recommendation: archive (pure cell; continue only ens/full-alloc)
+    utility: 1.07 (slice) / 0 (power)
+    best_config: experiments/configs/research/research_bear_chop_rsi_scale_20260625.yaml (PhaseB_StratExpand one-knob conf0.15/period9/lev28/72 for scale B3 slice; or research_ensemble_bc_bt_v0 for ens)
+    key_challenge: "n=6 (tilt rich window) wr66.7 util1.07 fid100; vs stoch same win better but vs Wave1 stoch util2.5 n low; prior B3 +6.3 n12 not sustained on concat/tilt rich despite one-knob conf/rap/period scale (research_bear_chop_rsi_*). bad_prior dominant. LV ok."
+    non_rigid: 0
+    non_rigid_desc: "N/A (one-knob scale + cell_refiner/bucketer/phaseb run; no vol for dedicated non-rigid; ens use justified separate)."
+    LV_status: pass (n32 wr43.8 +88.84 util0.87 LV retention vs sacred ~31n wr~29; fid100)
+    note: "PhaseB_StratExpand_MatrixFill 20260625: full rich (tilt Scout Jul-Aug + concat) + new scale yaml + test_180day + bucketer + cell_refiner dry + 3way vs paper_stoch anchor (rsi n6@66.7+21.58 util1.07 > stoch slice n3@33+3 util0) vs sacred stoch2.5. LV sacred/fid100. n power partial fail, no full lift vs stoch. Dec: archive pure bc.rsi; promote to bc ens weight (0.35) per B4 (n+ lift sim). See per_cell_bear_chop_rsi_expand_20260625.md + MATRIX update. Repro cmds in report. Highest ROI bc first. PhaseB B-3 scale complete (1+ cell)."
+
+bear_trend:
+  stochastic:
+    strat: stochastic
+    status: adopt (campaign validated 2026-07-08)
+    recommendation: adopt
+    utility: 1.34 (rich_trend fresh); 2.8 (multi_year); 0.52 (full_2024)
+    best_config: experiments/configs/research/research_bt_promoted_v1.yaml
+    key_challenge: "18-variant ablation (hold/sleeve/C2/territory/conf/MACD) — no knob beats champion on rich_trend cell; adverse inversion preserved"
+    non_rigid: 1
+    non_rigid_desc: "One justified bear_trend conf knob ~0.22 (mild lower from paper 0.25) + targeted if buckets (milder neg prior, adv good) + LV pass. Challenge paper-always-optimal non-rigid (one only)"
+    LV_status: pass (paper run LV n=61 wr=45.9 pnl+161; 010340 LV n=31 wr29; safe retention)
+    note: "Paper 28n wr46.4% +11.32 util+0.83 (adverse wr 69.2% strong). Standout 010340 22n wr59.1% +31.55 util+2.48 (prior p25~-0.001, pos13/22, sl40.9). Bucketer 20260625: prior milder, adverse inversion in paper. Refiner: one-knob default conf0.22. LV pass. per_cell completed by BearTrendRefiner 20260625. Phase B B-0 validator 20260625: confirmed paper anchor pass (LV safe n=61/31, fid=100, buckets adverse wr inversion 69% + milder prior, util 0.83/2.48, no regression). Still paper anchor promising. Phase B B-2 3-way 20260625: rich baseline n12 wr25 util0 vs paper candidates n28/22 wr46.4/59.1 util 0.83/2.48 (deltas +16n +21pp wr +27/+47 pnl); LV n61/31 PASS no reg; fid100; adverse inversion + prior_neg_SL control (25%); volume/power gates PASS. Rec: paper/live rich (paper_stoch_minimal_v0); one-knob conf~0.22. See phaseb_bear_trend_B2_3way_20260625.md. PhaseB_PaperSoak_BearTrend 20260625: harness paper_soak rich Mar-Aug (re-exec 41s paper_engine 235t +25.57 parity true harness path) + bucketer/3way (002906/010340 vs 002743); LV n61@45.9 vs sacred base no reg; fid100 vol/power adv; ALL GATES PASS (LV, fid100, no-regression, volume/power adv); handoff to live **PASSES**. Report phaseb_bear_trend_paper_soak_B2_20260625.md (updated). Paper anchor best per selector + 3-way + soak. 1 move complete + handoff. Constraints: one-knob, sacred untouched, rich windows. **PhaseB FINAL B-2**: paper soak+3way+harness COMPLETE PASS; live handoff PASSES for bear_trend.stoch. B4 ens/fund: promising bc (n+2-3)."
+  ma:
+    strat: ma
+    status: weak (trend strat in bear_trend; small n; PhaseB expand retest 20260625 full rich no vol lift)
+    recommendation: archive (no lift/volume)
+    utility: 0.0
+    best_config: experiments/configs/research/research_bear_trend_ma_minimal.yaml (B3/expand one-knob)
+    key_challenge: "n=3 wr33.3 sl33.3 pnl-4.0 util0 (retest Mar-Aug 236t overall same n); prior_neg 100% SL; adverse 0wr; tags upstream. One-knob retest no lift vs stoch n28/22 util0.83/2.48. Matches bc.ma weakness."
+    non_rigid: 0
+    non_rigid_desc: "N/A"
+    LV_status: context pass
+    note: "PhaseB_StratExpand_MatrixFill 20260625 bt retest: full rich Mar-Aug test_180day + bucketer n=3@33.3 -4 util0 same prior weak; no volume gain. vs stoch anchors. Rec archive. See per_cell_bear_trend_ma_expand_20260625.md . 3way gates n power fail."
+  macd:
+    strat: macd
+    status: weak (momentum strat in bear_trend; small n; PhaseB retest 20260625 confirmed)
+    recommendation: archive
+    utility: 0.0
+    best_config: experiments/configs/research/research_bear_trend_macd_minimal.yaml
+    key_challenge: "n=9 (prior) wr11.1 util0; no volume lift on retest."
+    non_rigid: 0
+    non_rigid_desc: "N/A"
+    LV_status: context pass
+    note: "PhaseB_StratExpand 20260625: retest confirmed weak n small vs stoch; archive. See per_cell_bear_trend_ma_expand_20260625.md"
+
+high_vol_chaos:
+  stochastic:
+    strat: stochastic
+    status: weak (accumulating; data push active by HighVolPowerPusher)
+    recommendation: continue_iterating (data push to hundreds n)
+    utility: low (~ -0.38 prior; slices +0.27; PowerPusher full2024 util=0 n17 wr35.3)
+    best_config: experiments/configs/research/research_hc28_no_highvol_rap.yaml (base for volume; paper equiv)
+    key_challenge: "High adverse 82.4%, prior_neg_SL~43-60%, adverse_SL~57%; low power (n=17-23 cell extended); wr ~35% from prior/adverse drags; mtf counter dominant"
+    non_rigid: 1
+    non_rigid_desc: "Regime-aware utility with adverse_SL_rate + prior_neg_SL_rate multipliers (target 0.42 + penalty) + stochrsi dedicated for rarer HV mean-rev edge"
+    LV_status: safe (61n/45.9% in run; no regression; low_vol dominant + in all 2024/concat)
+    note: "~25 high_vol in 002325 run; 21n concat WR~14% (Mar-Aug rich); prior 17n 35.3% / slices +0.3 util. High adverse/prior_neg drive SL. LV safe. Accum pusher/HighVolAccumulator spawned. Refiner after volume. Innovator: adverse/prior multipliers in utility. See per_cell_high_vol_chaos_stochastic_20260625.md + analysis_hvc_stoch_2024.md. SCRE_HighVolCurrentAnalyzer 20260625: current aggregated n=23 stoch / 26 stochrsi (key focused CSVs e.g. 002325/001014 n17/8; 002416/001107 n0/14; 010340 n6/4) before new push. Broader dedup ~203/292. Max slice n~50-55 (no hundreds reached). Best: stochrsi base 14n wr57.1 util+1.25. LV safe. Bucketer full on all current high_vol CSVs. **PowerPusher 20260625 update (2024 full+concat extended 2024-25/6):** cell stoch n=17 (full wr35.3% adv82.4 prior43 util0) ->23 (ext wr34.8 adv74 prior45); total hv~51; still <<hundreds. hc28 contrast n_cell=0. Plan: full concat 2024-26. LV safe/fid 100%/one-knob ready. **PhaseB HVC FullPower 20260625**: concat push n=171 HVC (57 stoch wr42.1 +31.8; 32 stochrsi wr40.6 +14.3) ~5-16x lift; power B-1 advanced (hundreds achieved). Bucketer confirmed. See coord/outline."
+  stochrsi:
+    strat: stochrsi
+    status: accumulating (rarer edge; PowerPusher active)
+    recommendation: continue_iterating (data push)
+    utility: edge vs stoch (~22% WR concat resilient; PowerPusher full +0.09 n14 wr42.9)
+    best_config: experiments/configs/paper_stochrsi_base_v0.yaml (dedicated; non-rigid)
+    key_challenge: "Small n (18-27 cell vs stoch); needs more power but resilient lower adverse impact vs stoch"
+    non_rigid: 1
+    non_rigid_desc: "Dedicated stochrsi base for high_vol_chaos + severity one-knob post accum"
+    LV_status: safe (overall concat context)
+    note: "27n WR~22% (concat Mar-Aug per HighVolAccumulator); resilient lower adverse. Rarer for HV mean-rev edge. Test dedicated base + severity per Innovator/accumulator. Accumulate. Background launches active. See per_cell_high_vol_chaos_stochrsi_20260625.md. SCRE_HighVolCurrentAnalyzer 20260625: current aggregated n=23 stoch / 26 stochrsi (key focused) before new push; stochrsi key 8 (paper family) +14 (base family 002416 etc wr57.1 util+1.25 prior_neg=0) +slice. No hundreds. Best slice stochrsi 14n/57% or larger 55n/51%. LV safe on 002325 etc. Full bucketer analysis done. **PowerPusher 20260625 (2024/concat):** stochrsi cell n=11(Mar-Aug wr27.3 adv36) ->14(full wr42.9% adv35.7 util+0.09) ->18(ext wr33.3 adv39 prior16.7); stochrsi rarer edge confirmed (lower adv/prior vs stoch, positive pnl full). Hundreds not reached; plan full concat. LV safe/fid/one-knob.
+**PhaseB_HVC_Accumulator 20260625:** Mar-Aug push (phaseb_paper_runner + test_180day --export-csv selector/hc28/paper_stochrsi_base + paper_stoch contrast) on 2024-03-01..08-31: stoch n=0 (hc28 raw hvc17 but leak; paper_stoch n=11 wr27.3 adv81.8 prior40 fid100), stochrsi n=11 wr27.3 adv36.4 prior0 (resilient). Modest vs concat 23/18. Raw hvc density 17-26. Re-bucketed. Report phaseb_hvc_accumulator_20260625.md + appended coord/outline. Continue full 2024-26 concat needed for power. See repro in report. LV safe/fid100."
+
+low_vol_ranging:
+  stochastic:
+    strat: stochastic
+    status: protection_focus
+    recommendation: continue_iterating
+    utility: 0.0
+    best_config: experiments/configs/paper_stoch_minimal_v0.yaml (best)
+    key_challenge: "High sl 67.7%, prior_neg_SL 73.7%, adverse 54.8%; wr29% low but +43.96 pnl; heavy sympathy/mtf tags; protection over quality"
+    non_rigid: 1
+    non_rigid_desc: "sympathy_tweak_low_vol (mtf_bias_conf_mult:0.95, exit_sl_sympathy_mult:1.02) or stoch_levels conservative on paper; stochrsi only if LV pass"
+    LV_status: pass (n=31 retention vs sacred ~58, wr 29% > sacred ~21%; no major regression)
+    note: "31n wr29% +43.96 pnl sl67.7 in 2026_h1 rich (011703). LV n=31 pass retention/wr vs sacred. High sl/prior_neg_SL74%/adverse55% + tags sympathy28 mtf27. One-knob: sympathy_tweak_low_vol or stoch_levels (refiner_low_vol_ranging_stochastic_20260625.md). See per_cell_low_vol_ranging_stochastic_20260625.md + executor_run_low_vol_ranging_stochastic.md. B-2 3way 20260625 COMPLETE: vs sacred(58n20.7%-15.78) + base(26n23.1%-29): wr+8.3pp sl-11.6pp pnl+59 signflip; LV pass no-reg +pnl protection; ALL GATES PASS; rec paper/live one-knob paper_stoch_minimal_v0; report phaseb_low_vol_B2_3way + B0/MATRIX/yaml/todos updated. **PhaseB FINAL**: low_vol 3way B-2 PASS (protection).
+# LowVol_PaperSoak_B2 20260625 (fresh Scout 2026_h1 execution): harness paper soak (164t wr39.6 +87 PASS paper_engine parity) + test_180day (171t 45%+316; LV 103@44.7%+283; LV.stoch 31@29%+43.96 fid100 bucketer vs sacred LV.stoch=0 baseline 134t). 3way: LV.stoch retention +31t +43.96 vs 0; LV n parity 103vs98; vol adv +37t. Gates: LV primary retention/pnl PASS (no-reg emphasis), fid100, harness parity, vol. Report phaseb_low_vol_paper_soak_B2_20260625.md + MATRIX/PLAN/todo/yaml updates in coord. Handoff PASSES. 1 move COMPLETE. LV protection candidate validated. Scout 2026_h1 rich window. Constraints upheld."
+  stochrsi:
+    strat: stochrsi
+    status: archive (dedicated; LV_FAIL)
+    recommendation: archive_dedicated
+    utility: 0.6 (slice only)
+    best_config: N/A (use paper_stoch only; no dedicated)
+    key_challenge: "LV hard FAIL for dedicated (volume loss + regression); slice better wr/lower adverse but not viable"
+    non_rigid: 0
+    non_rigid_desc: "N/A - archived; use stoch in paper anchor for LV"
+    LV_status: FAIL (dedicated LV n28 wr17.9% sl78.6 vs paper stoch ~44% wr)
+    note: "10n wr50% +18.78 sl50 (better wr/lower adverse30 vs stoch). LV FAIL: dedicated LV n28 wr17.9% sl78.6 (vs paper stoch~44%). Volume loss + hard regression. Archive dedicated per StochrsiTester + gates. Rarer tested. See per_cell_low_vol_ranging_stochrsi_20260625.md + stochrsi_low_vol_ranging_20260625.md"
+
+# End of clean Wave 1 final. No duplicate keys. All regimes + stochrsi covered. Ready for Phase B handoff after accum/re-gates.
+# Live_Execute_Real 20260625 append: full live (testnet-first) soak ens bc + LV + funding + sacred executed (selector confirmed ens bc for bear_chop highest ROI, paper LV). Harness 207t+97.91 PASS parity, tests 235t+25.57/171t+316, sacred parallel 245t+57. Bucketer funding/net/fid/LV PASS. Gates all held. Report phaseb_live_execute_real_20260625.md in stoch. Handoff real live or iterate. Selector ens bc promoted. (2026-06-25)
+# Global synth: bear_chop promising high util continue; bear_trend adopt paper continue; hvc continue accum (weak); lv protection continue. Stochrsi: promising chop, edge HV, archive LV.

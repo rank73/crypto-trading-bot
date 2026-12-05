@@ -1,0 +1,602 @@
+[
+  {
+    "number": 0,
+    "value": 0.8250309836345048,
+    "params": {
+      "sl_ranging": 0.019833628325189097,
+      "tp_ranging": 0.10474082099774255,
+      "sl_strong_trend": 0.025566201933198026,
+      "tp_strong_trend": 0.162890336100237,
+      "kelly_fraction": 0.512156677947621,
+      "ma_short_period": 11,
+      "ma_long_period": 46,
+      "rsi_period": 12,
+      "rsi_oversold": 26.5899400964727,
+      "rsi_overbought": 70.5750000571559,
+      "macd_fast": 8,
+      "macd_slow": 15,
+      "macd_signal": 15
+    },
+    "state": "COMPLETE"
+  },
+  {
+    "number": 1,
+    "value": 0.4160796653438945,
+    "params": {
+      "sl_ranging": 0.01555985714703765,
+      "tp_ranging": 0.2543690814484978,
+      "sl_strong_trend": 0.010878267889071784,
+      "tp_strong_trend": 0.06089549337323516,
+      "kelly_fraction": 0.566827344321395,
+      "ma_short_period": 11,
+      "ma_long_period": 35,
+      "rsi_period": 10,
+      "rsi_oversold": 32.29777150701633,
+      "rsi_overbought": 72.05384885500821,
+      "macd_fast": 13,
+      "macd_slow": 33,
+      "macd_signal": 12
+    },
+    "state": "COMPLETE"
+  },
+  {
+    "number": 2,
+    "value": 0.8222058574920018,
+    "params": {
+      "sl_ranging": 0.01978104399687643,
+      "tp_ranging": 0.0339025132751891,
+      "sl_strong_trend": 0.022719413547814444,
+      "tp_strong_trend": 0.053189638196857,
+      "kelly_fraction": 0.6187732350370088,
+      "ma_short_period": 8,
+      "ma_long_period": 94,
+      "rsi_period": 8,
+      "rsi_oversold": 27.502687165619722,
+      "rsi_overbought": 65.74275698271929,
+      "macd_fast": 9,
+      "macd_slow": 26,
+      "macd_signal": 9
+    },
+    "state": "COMPLETE"
+  },
+  {
+    "number": 3,
+    "value": 1.968320176927115,
+    "params": {
+      "sl_ranging": 0.04073520537873396,
+      "tp_ranging": 0.14862426718580057,
+      "sl_strong_trend": 0.010687819042055702,
+      "tp_strong_trend": 0.09578020316640437,
+      "kelly_fraction": 0.6425841320524375,
+      "ma_short_period": 20,
+      "ma_long_period": 70,
+      "rsi_period": 21,
+      "rsi_oversold": 29.726668565540926,
+      "rsi_overbought": 71.00239014714829,
+      "macd_fast": 8,
+      "macd_slow": 15,
+      "macd_signal": 9
+    },
+    "state": "COMPLETE"
+  },
+  {
+    "number": 4,
+    "value": 1.20346088266114,
+    "params": {
+      "sl_ranging": 0.026804272794525928,
+      "tp_ranging": 0.15974199074461085,
+      "sl_strong_trend": 0.01868394965001382,
+      "tp_strong_trend": 0.1774232100744147,
+      "kelly_fraction": 0.5261062591611559,
+      "ma_short_period": 19,
+      "ma_long_period": 85,
+      "rsi_period": 18,
+      "rsi_oversold": 29.185761291936636,
+      "rsi_overbought": 66.1484889951366,
+      "macd_fast": 13,
+      "macd_slow": 16,
+      "macd_signal": 8
+    },
+    "state": "COMPLETE"
+  },
+  {
+    "number": 5,
+    "value": 1.1497820915129147,
+    "params": {
+      "sl_ranging": 0.025818622454975786,
+      "tp_ranging": 0.0431080813786489,
+      "sl_strong_trend": 0.008538081494428477,
+      "tp_strong_trend": 0.09441364544445512,
+      "kelly_fraction": 0.6432322080067785,
+      "ma_short_period": 17,
+      "ma_long_period": 60,
+      "rsi_period": 18,
+      "rsi_oversold": 28.417048023418676,
+      "rsi_overbought": 66.9287623292897,
+      "macd_fast": 12,
+      "macd_slow": 25,
+      "macd_signal": 12
+    },
+    "state": "COMPLETE"
+  },
+  {
+    "number": 6,
+    "value": 1.3557689453484674,
+    "params": {
+      "sl_ranging": 0.02959523688877437,
+      "tp_ranging": 0.07221559386903073,
+      "sl_strong_trend": 0.011268666579039988,
+      "tp_strong_trend": 0.10622743814452973,
+      "kelly_fraction": 0.6098407873618152,
+      "ma_short_period": 16,
+      "ma_long_period": 86,
+      "rsi_period": 20,
+      "rsi_oversold": 34.394649700641416,
+      "rsi_overbought": 69.75561038924144,
+      "macd_fast": 12,
+      "macd_slow": 15,
+      "macd_signal": 6
+    },
+    "state": "COMPLETE"
+  },
+  {
+    "number": 7,
+    "value": 2.2242713360705824,
+    "params": {
+      "sl_ranging": 0.04844394033572651,
+      "tp_ranging": 0.14424304290580267,
+      "sl_strong_trend": 0.02694519247405584,
+      "tp_strong_trend": 0.068389082824103,
+      "kelly_fraction": 0.7344237897528278,
+      "ma_short_period": 16,
+      "ma_long_period": 29,
+      "rsi_period": 14,
+      "rsi_oversold": 29.1109199429404,
+      "rsi_overbought": 69.75883669968195,
+      "macd_fast": 10,
+      "macd_slow": 38,
+      "macd_signal": 12
+    },
+    "state": "COMPLETE"
+  },
+  {
+    "number": 8,
+    "value": 1.3604629351997286,
+    "params": {
+      "sl_ranging": 0.02968111772010136,
+      "tp_ranging": 0.05596337944106494,
+      "sl_strong_trend": 0.009659615237808762,
+      "tp_strong_trend": 0.06796973597410445,
+      "kelly_fraction": 0.527137846636995,
+      "ma_short_period": 17,
+      "ma_long_period": 100,
+      "rsi_period": 15,
+      "rsi_oversold": 33.45795947750127,
+      "rsi_overbought": 74.62096181606852,
+      "macd_fast": 15,
+      "macd_slow": 31,
+      "macd_signal": 6
+    },
+    "state": "COMPLETE"
+  },
+  {
+    "number": 9,
+    "value": 1.3922067551320416,
+    "params": {
+      "sl_ranging": 0.030261689920669257,
+      "tp_ranging": 0.27535983126476393,
+      "sl_strong_trend": 0.02466724891597801,
+      "tp_strong_trend": 0.14675973434021417,
+      "kelly_fraction": 0.6739949029101439,
+      "ma_short_period": 7,
+      "ma_long_period": 42,
+      "rsi_period": 21,
+      "rsi_oversold": 34.449282270202566,
+      "rsi_overbought": 74.57412326341407,
+      "macd_fast": 14,
+      "macd_slow": 15,
+      "macd_signal": 8
+    },
+    "state": "COMPLETE"
+  },
+  {
+    "number": 10,
+    "value": 2.167996722613323,
+    "params": {
+      "sl_ranging": 0.049831335173632245,
+      "tp_ranging": 0.21986040384329417,
+      "sl_strong_trend": 0.029872056844529538,
+      "tp_strong_trend": 0.015517162509531113,
+      "kelly_fraction": 0.7288217629382566,
+      "ma_short_period": 14,
+      "ma_long_period": 22,
+      "rsi_period": 14,
+      "rsi_oversold": 25.136437498215905,
+      "rsi_overbought": 68.13858235281887,
+      "macd_fast": 6,
+      "macd_slow": 39,
+      "macd_signal": 15
+    },
+    "state": "COMPLETE"
+  },
+  {
+    "number": 11,
+    "value": 2.17271108008619,
+    "params": {
+      "sl_ranging": 0.04994348496555381,
+      "tp_ranging": 0.2145941697061255,
+      "sl_strong_trend": 0.02975762764891107,
+      "tp_strong_trend": 0.01899903272576975,
+      "kelly_fraction": 0.7388809981016802,
+      "ma_short_period": 14,
+      "ma_long_period": 20,
+      "rsi_period": 14,
+      "rsi_oversold": 25.300514096076718,
+      "rsi_overbought": 68.35581567811504,
+      "macd_fast": 6,
+      "macd_slow": 40,
+      "macd_signal": 15
+    },
+    "state": "COMPLETE"
+  },
+  {
+    "number": 12,
+    "value": 2.1731378169274285,
+    "params": {
+      "sl_ranging": 0.04995364053461114,
+      "tp_ranging": 0.20106093532319116,
+      "sl_strong_trend": 0.02939733214618193,
+      "tp_strong_trend": 0.022828003522476173,
+      "kelly_fraction": 0.7453017099027588,
+      "ma_short_period": 13,
+      "ma_long_period": 20,
+      "rsi_period": 14,
+      "rsi_oversold": 31.82300695882936,
+      "rsi_overbought": 68.67852668351432,
+      "macd_fast": 6,
+      "macd_slow": 40,
+      "macd_signal": 13
+    },
+    "state": "COMPLETE"
+  },
+  {
+    "number": 13,
+    "value": 2.0166576512968737,
+    "params": {
+      "sl_ranging": 0.041608549328558675,
+      "tp_ranging": 0.19278724756264756,
+      "sl_strong_trend": 0.019721965416948012,
+      "tp_strong_trend": 0.04063713709727813,
+      "kelly_fraction": 0.6920288350869754,
+      "ma_short_period": 12,
+      "ma_long_period": 32,
+      "rsi_period": 16,
+      "rsi_oversold": 31.43776966633583,
+      "rsi_overbought": 68.23880406022303,
+      "macd_fast": 10,
+      "macd_slow": 36,
+      "macd_signal": 12
+    },
+    "state": "COMPLETE"
+  },
+  {
+    "number": 14,
+    "value": 1.9162507159196267,
+    "params": {
+      "sl_ranging": 0.042052591651958834,
+      "tp_ranging": 0.12031365859221285,
+      "sl_strong_trend": 0.026828265315077742,
+      "tp_strong_trend": 0.03576820396356698,
+      "kelly_fraction": 0.7497100064786288,
+      "ma_short_period": 9,
+      "ma_long_period": 56,
+      "rsi_period": 12,
+      "rsi_oversold": 31.69809088540187,
+      "rsi_overbought": 72.29066080274848,
+      "macd_fast": 7,
+      "macd_slow": 35,
+      "macd_signal": 13
+    },
+    "state": "COMPLETE"
+  },
+  {
+    "number": 15,
+    "value": 1.624764866722125,
+    "params": {
+      "sl_ranging": 0.036104182576181296,
+      "tp_ranging": 0.19169003741471558,
+      "sl_strong_trend": 0.015197024335875135,
+      "tp_strong_trend": 0.07745240737601936,
+      "kelly_fraction": 0.7083697457982917,
+      "ma_short_period": 5,
+      "ma_long_period": 29,
+      "rsi_period": 12,
+      "rsi_oversold": 30.52230944575671,
+      "rsi_overbought": 69.2435882844034,
+      "macd_fast": 10,
+      "macd_slow": 30,
+      "macd_signal": 13
+    },
+    "state": "COMPLETE"
+  },
+  {
+    "number": 16,
+    "value": 2.234212690380876,
+    "params": {
+      "sl_ranging": 0.0455289669741482,
+      "tp_ranging": 0.12676813395586334,
+      "sl_strong_trend": 0.022300677625290623,
+      "tp_strong_trend": 0.11997971380062072,
+      "kelly_fraction": 0.6790645051719663,
+      "ma_short_period": 15,
+      "ma_long_period": 45,
+      "rsi_period": 17,
+      "rsi_oversold": 30.48550002688059,
+      "rsi_overbought": 72.19913170452045,
+      "macd_fast": 11,
+      "macd_slow": 37,
+      "macd_signal": 11
+    },
+    "state": "COMPLETE"
+  },
+  {
+    "number": 17,
+    "value": 2.204130999309362,
+    "params": {
+      "sl_ranging": 0.044987885105267036,
+      "tp_ranging": 0.11455283638974623,
+      "sl_strong_trend": 0.02083212843087545,
+      "tp_strong_trend": 0.12461038747497928,
+      "kelly_fraction": 0.6759876062637942,
+      "ma_short_period": 16,
+      "ma_long_period": 49,
+      "rsi_period": 17,
+      "rsi_oversold": 28.300606323435634,
+      "rsi_overbought": 72.76117473088468,
+      "macd_fast": 11,
+      "macd_slow": 22,
+      "macd_signal": 11
+    },
+    "state": "COMPLETE"
+  },
+  {
+    "number": 18,
+    "value": 1.6381531080419793,
+    "params": {
+      "sl_ranging": 0.03637537173852803,
+      "tp_ranging": 0.08163574371811141,
+      "sl_strong_trend": 0.015828737020433168,
+      "tp_strong_trend": 0.11872505131690697,
+      "kelly_fraction": 0.7185444685089991,
+      "ma_short_period": 19,
+      "ma_long_period": 70,
+      "rsi_period": 19,
+      "rsi_oversold": 30.59164585726534,
+      "rsi_overbought": 73.51262247195491,
+      "macd_fast": 11,
+      "macd_slow": 36,
+      "macd_signal": 10
+    },
+    "state": "COMPLETE"
+  },
+  {
+    "number": 19,
+    "value": 2.2417495848269087,
+    "params": {
+      "sl_ranging": 0.045664483518487176,
+      "tp_ranging": 0.12976737216721004,
+      "sl_strong_trend": 0.02316823748227047,
+      "tp_strong_trend": 0.136671016502478,
+      "kelly_fraction": 0.6698977346429174,
+      "ma_short_period": 15,
+      "ma_long_period": 41,
+      "rsi_period": 7,
+      "rsi_oversold": 26.620269247595996,
+      "rsi_overbought": 71.00665096923112,
+      "macd_fast": 9,
+      "macd_slow": 29,
+      "macd_signal": 10
+    },
+    "state": "COMPLETE"
+  },
+  {
+    "number": 20,
+    "value": 1.6644315573925068,
+    "params": {
+      "sl_ranging": 0.03522551409661105,
+      "tp_ranging": 0.08890881038372019,
+      "sl_strong_trend": 0.022955158858735725,
+      "tp_strong_trend": 0.1400359670411785,
+      "kelly_fraction": 0.5854659388404599,
+      "ma_short_period": 14,
+      "ma_long_period": 39,
+      "rsi_period": 7,
+      "rsi_oversold": 26.612890226757546,
+      "rsi_overbought": 71.49620142851751,
+      "macd_fast": 9,
+      "macd_slow": 22,
+      "macd_signal": 10
+    },
+    "state": "COMPLETE"
+  },
+  {
+    "number": 21,
+    "value": 2.1711360141452793,
+    "params": {
+      "sl_ranging": 0.04439403283015377,
+      "tp_ranging": 0.13493742606677064,
+      "sl_strong_trend": 0.026987073061360813,
+      "tp_strong_trend": 0.13759583869291353,
+      "kelly_fraction": 0.664034248592585,
+      "ma_short_period": 16,
+      "ma_long_period": 53,
+      "rsi_period": 9,
+      "rsi_oversold": 28.58168290492441,
+      "rsi_overbought": 70.38334991482478,
+      "macd_fast": 9,
+      "macd_slow": 29,
+      "macd_signal": 11
+    },
+    "state": "COMPLETE"
+  },
+  {
+    "number": 22,
+    "value": 2.2246891016693104,
+    "params": {
+      "sl_ranging": 0.045357700066227344,
+      "tp_ranging": 0.17165648538735195,
+      "sl_strong_trend": 0.022359273547024317,
+      "tp_strong_trend": 0.11461898069184549,
+      "kelly_fraction": 0.6975960105123085,
+      "ma_short_period": 15,
+      "ma_long_period": 29,
+      "rsi_period": 10,
+      "rsi_oversold": 27.062032915409613,
+      "rsi_overbought": 73.14659978976026,
+      "macd_fast": 10,
+      "macd_slow": 33,
+      "macd_signal": 11
+    },
+    "state": "COMPLETE"
+  },
+  {
+    "number": 23,
+    "value": 2.194603750126265,
+    "params": {
+      "sl_ranging": 0.044816450839864574,
+      "tp_ranging": 0.1738858323117692,
+      "sl_strong_trend": 0.021939475215416525,
+      "tp_strong_trend": 0.11934553252937902,
+      "kelly_fraction": 0.6982641430541237,
+      "ma_short_period": 18,
+      "ma_long_period": 63,
+      "rsi_period": 10,
+      "rsi_oversold": 26.476280604085034,
+      "rsi_overbought": 73.16163878234684,
+      "macd_fast": 11,
+      "macd_slow": 32,
+      "macd_signal": 9
+    },
+    "state": "COMPLETE"
+  },
+  {
+    "number": 24,
+    "value": 1.8834203906387192,
+    "params": {
+      "sl_ranging": 0.039199248203308945,
+      "tp_ranging": 0.17013414436029378,
+      "sl_strong_trend": 0.017268220292520387,
+      "tp_strong_trend": 0.1577292987840509,
+      "kelly_fraction": 0.6478148254649906,
+      "ma_short_period": 15,
+      "ma_long_period": 41,
+      "rsi_period": 7,
+      "rsi_oversold": 27.44270354487901,
+      "rsi_overbought": 73.74511694803053,
+      "macd_fast": 8,
+      "macd_slow": 34,
+      "macd_signal": 11
+    },
+    "state": "COMPLETE"
+  },
+  {
+    "number": 25,
+    "value": 2.281278421197995,
+    "params": {
+      "sl_ranging": 0.04637489952668817,
+      "tp_ranging": 0.12791122521252743,
+      "sl_strong_trend": 0.024243943807334464,
+      "tp_strong_trend": 0.1071398070288196,
+      "kelly_fraction": 0.6854279824723564,
+      "ma_short_period": 12,
+      "ma_long_period": 47,
+      "rsi_period": 9,
+      "rsi_oversold": 27.466628086409802,
+      "rsi_overbought": 71.62065967804595,
+      "macd_fast": 12,
+      "macd_slow": 28,
+      "macd_signal": 7
+    },
+    "state": "COMPLETE"
+  },
+  {
+    "number": 26,
+    "value": 1.8196347502716195,
+    "params": {
+      "sl_ranging": 0.03804358008573347,
+      "tp_ranging": 0.12334024903224161,
+      "sl_strong_trend": 0.02440280907648699,
+      "tp_strong_trend": 0.1324431553672823,
+      "kelly_fraction": 0.6611242663361062,
+      "ma_short_period": 10,
+      "ma_long_period": 47,
+      "rsi_period": 8,
+      "rsi_oversold": 25.977685369400472,
+      "rsi_overbought": 71.33508605387455,
+      "macd_fast": 12,
+      "macd_slow": 28,
+      "macd_signal": 5
+    },
+    "state": "COMPLETE"
+  },
+  {
+    "number": 27,
+    "value": 1.5394636236285568,
+    "params": {
+      "sl_ranging": 0.03295013822434271,
+      "tp_ranging": 0.10090529088218046,
+      "sl_strong_trend": 0.0052631246299041905,
+      "tp_strong_trend": 0.08167131534674772,
+      "kelly_fraction": 0.5954663567664629,
+      "ma_short_period": 12,
+      "ma_long_period": 65,
+      "rsi_period": 11,
+      "rsi_oversold": 27.994437044678737,
+      "rsi_overbought": 71.98201290199101,
+      "macd_fast": 13,
+      "macd_slow": 23,
+      "macd_signal": 7
+    },
+    "state": "COMPLETE"
+  },
+  {
+    "number": 28,
+    "value": 2.3105476131089255,
+    "params": {
+      "sl_ranging": 0.046900572225502715,
+      "tp_ranging": 0.06316575485575747,
+      "sl_strong_trend": 0.019964770026666058,
+      "tp_strong_trend": 0.1082579134057514,
+      "kelly_fraction": 0.6820910256534277,
+      "ma_short_period": 13,
+      "ma_long_period": 53,
+      "rsi_period": 8,
+      "rsi_oversold": 30.124225554078137,
+      "rsi_overbought": 70.82705722940403,
+      "macd_fast": 14,
+      "macd_slow": 18,
+      "macd_signal": 8
+    },
+    "state": "COMPLETE"
+  },
+  {
+    "number": 29,
+    "value": 2.0317196209340707,
+    "params": {
+      "sl_ranging": 0.04188051336691285,
+      "tp_ranging": 0.06791204545278678,
+      "sl_strong_trend": 0.013602708924791686,
+      "tp_strong_trend": 0.15401501951038288,
+      "kelly_fraction": 0.6296977678239617,
+      "ma_short_period": 11,
+      "ma_long_period": 52,
+      "rsi_period": 8,
+      "rsi_oversold": 25.964295282589173,
+      "rsi_overbought": 70.61640608085426,
+      "macd_fast": 15,
+      "macd_slow": 19,
+      "macd_signal": 7
+    },
+    "state": "COMPLETE"
+  }
+]

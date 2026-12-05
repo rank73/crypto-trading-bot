@@ -1,0 +1,181 @@
+# paper_stoch_minimal_v1_testnet — champion soak config (2026-06-19)
+# ABL-UPSTREAM-20260704: stoch LVR 30/70 (was 28/72); confidence low_ranging/low_vol_ranging 0.50 (wired)
+# Ablation winner: S4 (stoch-only, no IL, no upstream proxies, territory-widen only)
+# Lane 3 policy (2026-06-22): funding ON, max_hold_hours 336
+# Primary window 2026 H1 (funding ON + max_hold 336): 171t, 45.0% WR, +$316.40
+# Prior H1 (funding OFF): 139t, 38.1% WR, +$302.39
+# Measurement: test_180day_backtest / run_harness_signal_replay (15m, immediate exits)
+# Layers removed vs iter1: IL, dynamic ensemble, shadow/parity, upstream proxies,
+#   rsi/ma/atr RAP, 8 non-stoch strategies.
+# Layers kept: HMM regime, base stochastic signal, bad_regime territory widen (±5),
+#   explicit signal_filtering, kelly sizing, SL/TP.
+
+anti_martingale_lite:
+  enabled: false
+backtest_detailed_export: true
+backtest_interval: 15m  # match harness replay + test_180day_backtest H1 window
+timeframe: 15m  # live signal OHLCV — must match backtest_interval when parity/harness on
+# Micro overlay: 1m + WebSocket confirm/veto at fixed 15m closes (does not shift bar grid)
+micro_confirmation:
+  enabled: true
+  mode: filter_at_close
+  micro_interval: 1m
+  primary_bar_minutes: 15
+  intrabar_monitor: true
+  require_close_alignment: true
+  close_grace_seconds: 120
+  spread_bps_max: 20
+  veto_on_wide_spread: true
+  momentum_1m_bars: 3
+  veto_on_intrabar_fail: true
+  intrabar_health_veto_below: 0.35
+  intrabar_health_reduce_below: 0.55
+  counter_momentum_size_multiplier: 0.5
+  weak_intrabar_size_multiplier: 0.65
+  min_size_multiplier: 0.5
+  veto_reduce_when_stack_ge: 4
+balance: 10000
+enable_shadow_mode: false
+enable_rich_observability: true  # D2.3: jsonl for /analyze-export during soak
+enable_live_hmm_regime: true
+live_hmm_refresh_bars: 1000
+enable_backtester_parity_mode: false
+enable_execution_helpers_parity: true  # Kelly + regime SL/TP + filters (paper/live parity)
+# H10: 60s poll exits only in regimes where offline bucketer showed lift (phase2 2026-07-02)
+harness_poll_regimes: [bear_chop, bear_trend]
+enable_funding_accrual: true  # Lane 3: funding realism ON (ABL-001/002)
+max_hold_hours: 336  # Lane 3 ABL-001 winner: WF1 recovery +$153 vs −$8
+funding_regime_gate_max_rate: 0  # ABL-002 inert at tested thresholds; keep off
+exit_on_opposite_signal: false
+fee_rate: 0.001
+initial_balance: 10000
+intelligence_layer:
+  enabled: false
+  dynamic_ensemble:
+    enabled: false
+k_period: 10
+d_period: 3
+long_period: 30
+short_period: 8
+macd_fast_period: 8
+macd_signal_period: 5
+macd_slow_period: 21
+market_data_interval: 60
+max_concurrent_positions: 8  # ABLATION BUG-001 (2026-06-21): cap=8 beats cap=10 on H1 (+$275 vs +$247)
+max_drawdown_pct: 20.0
+max_position_value_usdt: 5000.0
+max_total_exposure: 50000
+min_crossover_pct: 0.003
+mode: paper
+paper_soak_arm: champion  # Phase A: logs/paper_status/champion_status.json
+overbought_level: 60
+oversold_level: 40
+position_sizing:
+  max_risk_pct: 0.05
+  min_position_value_usdt: 20.0
+  min_risk_pct: 0.01
+regime_adaptive_params:
+  low_vol_ranging:
+    stochastic:
+      bad_regime_overbought_delta: -5
+      bad_regime_oversold_delta: 5
+      d_period: 3
+      k_period: 8
+      overbought_level: 70
+      oversold_level: 30
+regime_strategy_allocation:
+  default:
+    enabled_strategies: [stochastic]
+    max_exposure_multiplier: 1.0
+    weights:
+      stochastic: 1.0
+  low_vol_ranging:
+    enabled_strategies: [stochastic]
+    max_exposure_multiplier: 1.0
+    weights:
+      stochastic: 1.0
+  bear_chop:
+    enabled_strategies: [stochastic, rsi_mean_reversion]
+    max_exposure_multiplier: 1.0
+    weights:
+      stochastic: 0.65
+      rsi_mean_reversion: 0.35
+  bear_trend:
+    enabled_strategies: [stochastic]
+    max_exposure_multiplier: 1.0
+    weights:
+      stochastic: 1.0
+  high_vol_chaos:
+    enabled_strategies: [stochastic]
+    max_exposure_multiplier: 1.0
+    weights:
+      stochastic: 1.0
+regime_strategy_blacklist: {}
+retracement_min_swing_pct: 0.3
+risk_percentage: 1.0
+rsi_period: 8
+safety_rails:
+  enabled: true
+  max_dd_per_trade_pct: -0.2
+  cooldown_after_force_close_hours: 0
+  cooldown_after_ladder_hours: 0
+signal_cooldown_minutes: 0
+smc_filters:
+  enabled: false
+smc_confluence:
+  enabled: false
+stochastic_overbought_level: 75
+stochastic_oversold_level: 25
+strategy_signal_interval: 10
+use_mock_connector: true
+use_public_only: true
+use_regime_adaptation: true
+check_protective_stops_per_candle: true
+execute_exits_before_entry: true  # live-parity: close SL/TP before new entries (BUG-002 fix)
+use_websocket: true
+watchlist: [BTC/USDT]
+signal_filtering:
+  confidence_thresholds:
+    bear_chop: 0.50
+    bear_trend: 0.25
+    high_vol_chaos: 0.18
+    low_vol_ranging: 0.50
+    low_ranging: 0.50
+    default: 0.20
+  cooldowns:
+    bear_chop: 10
+    bear_trend: 15
+    high_vol_chaos: 10
+    low_vol_ranging: 10
+    default: 5
+# D2.18 — v1 selector champion (base v0 + regime selector; bear_chop -> v3_rap)
+enable_regime_selector: true
+strategy_preset: stoch_rsi_ens
+
+# Phase E — live execution model (testnet-minus-keys)
+exchange_type: binance
+enable_live_execution_model: true
+execution_dry_run: true
+use_mock_connector: false
+use_public_only: true
+use_testnet: true
+# Soak realism: never trade on stale OHLCV (0 = always fetch fresh)
+ohlcv_cache_ttl_seconds: 0
+ohlcv_fetch_timeout_seconds: 30
+# Initial live/paper soak: long-only entries (short signals still generated for observability)
+allow_short_trading: false
+
+# RC-L2/L3/L8 — bear_chop stack + ensemble vote guards (live paper soak)
+live_entry_guards:
+  enabled: true
+  global:
+    max_same_side_symbol: 3
+    max_same_side_total: 5
+    block_same_side_when_stack_ge: 4
+  regimes:
+    bear_chop:
+      max_open_in_regime: 3
+      max_same_side_in_regime: 2
+      require_ensemble_vote: true
+      same_side_cooldown_minutes: 10
+      block_same_side_when_stack_ge: 4

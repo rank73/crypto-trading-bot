@@ -1,0 +1,69 @@
+file | n | net_pnl | fees_paid | pct_be_clear | pct_tech_win | winner_extension_p50 | giveback_pct_mean | mfe_capture_ratio_mean | mean_hold_h | fee_drag_ratio
+--- | --- | --- | --- | --- | --- | --- | --- | --- | --- | ---
+micro_60d_15m_capacity_v2.json | 98 | 125.57 | 22.39 | 40.8 | 40.8 | 8.227 | 4.678 | 0.382 | 209.2 | 0.1622
+micro_60d_15m_climb_tight.json | 741 | -14.03 | 87.56 | 77.2 | 56.1 | 0.842 | 0.787 | 0.445 | 23.67 | None
+climb_tight_14d_1m_overlay.json | 314 | -25.44 | 0.0 | 62.7 | 19.7 | 0.591 | 0.697 | 0.17 | 10.41 | None
+
+## micro_60d_15m_capacity_v2.json
+  n: 98
+  net_pnl: 125.57
+  gross_pnl: 138.08
+  fees_paid: 22.39
+  mean_net: 1.2814
+  fee_drag_ratio: 0.1622
+  pct_be_clear: 40.8
+  pct_tech_win: 40.8
+  winner_extension_p50: 8.227
+  winner_extension_p90: 10.0
+  giveback_pct_mean: 4.678
+  mfe_capture_ratio_mean: 0.382
+  mean_hold_h: 209.2
+  median_hold_h: 164.12
+  exit_reasons: [('stop_loss', 51), ('take_profit', 29), ('max_hold', 18)]
+  pct_protect_activated: 0.0
+  pct_exit_overlay_1m: 0.0
+  exits_protect_1m: 0
+  exits_trailing_stop: 0
+
+## micro_60d_15m_climb_tight.json
+  n: 741
+  net_pnl: -14.03
+  gross_pnl: -11.08
+  fees_paid: 87.56
+  mean_net: -0.0189
+  fee_drag_ratio: None
+  pct_be_clear: 77.2
+  pct_tech_win: 56.1
+  winner_extension_p50: 0.842
+  winner_extension_p90: 2.495
+  giveback_pct_mean: 0.787
+  mfe_capture_ratio_mean: 0.445
+  mean_hold_h: 23.67
+  median_hold_h: 8.75
+  exit_reasons: [('trailing_stop', 639), ('stop_loss', 100), ('max_hold', 2)]
+  pct_protect_activated: 0.0
+  pct_exit_overlay_1m: 0.0
+  exits_protect_1m: 0
+  exits_trailing_stop: 639
+
+## climb_tight_14d_1m_overlay.json
+  n: 314
+  net_pnl: -25.44
+  gross_pnl: -24.8
+  fees_paid: 0.0
+  mean_net: -0.081
+  fee_drag_ratio: None
+  pct_be_clear: 62.7
+  pct_tech_win: 19.7
+  winner_extension_p50: 0.591
+  winner_extension_p90: 1.271
+  giveback_pct_mean: 0.697
+  mfe_capture_ratio_mean: 0.17
+  mean_hold_h: 10.41
+  median_hold_h: 2.48
+  exit_reasons: [('trailing_stop', 221), ('stop_loss', 53), ('protect_1m', 40)]
+  pct_protect_activated: 95.9
+  pct_exit_overlay_1m: 91.7
+  exits_protect_1m: 40
+  exits_trailing_stop: 221
+

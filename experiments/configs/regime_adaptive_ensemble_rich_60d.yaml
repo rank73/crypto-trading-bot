@@ -1,0 +1,194 @@
+# Raw max_volume + Intelligence Layer with rich per-candle state (60d window)
+# Inherits most settings from max_volume.yaml but forces the rich layer on
+
+mode: paper
+enable_rich_observability: true
+use_mock_connector: true
+use_public_only: true
+use_websocket: true
+initial_balance: 10000
+balance: 10000
+fee_rate: 0.001
+max_total_exposure: 50000
+risk_percentage: 1.0
+max_drawdown_pct: 20.0
+market_data_interval: 60
+strategy_signal_interval: 10
+signal_cooldown_minutes: 0
+max_position_value_usdt: 5000.0
+max_concurrent_positions: 50
+watchlist:
+- BTC/USDT
+- ETH/USDT
+- SOL/USDT
+
+# Very permissive (same as max_volume)
+short_period: 8
+long_period: 30
+min_crossover_pct: 0.003
+rsi_period: 8
+oversold_level: 40
+overbought_level: 60
+k_period: 10
+d_period: 3
+stochastic_oversold_level: 25
+stochastic_overbought_level: 75
+stochrsi_rsi_period: 10
+stochrsi_k_period: 7
+stochrsi_d_period: 3
+stochrsi_oversold_level: 25
+stochrsi_overbought_level: 75
+macd_fast_period: 8
+macd_slow_period: 21
+macd_signal_period: 5
+retracement_min_swing_pct: 0.3
+
+smc_filters:
+  enabled: false
+smc_confluence:
+  enabled: false
+
+# Full permissive allocation (same as max_volume)
+regime_strategy_allocation:
+  low_vol_ranging:
+    enabled_strategies: [ma, rsi, stochastic, stochrsi, macd, retracement, bollinger_bands]
+    weights:
+      ma: 0.15
+      rsi: 0.15
+      stochastic: 0.15
+      stochrsi: 0.15
+      macd: 0.15
+      retracement: 0.1
+      bollinger_bands: 0.15
+    max_exposure_multiplier: 1.0
+  default:
+    enabled_strategies: [ma, rsi, stochastic, stochrsi, macd, retracement, bollinger_bands]
+    weights:
+      ma: 0.15
+      rsi: 0.15
+      stochastic: 0.15
+      stochrsi: 0.15
+      macd: 0.15
+      retracement: 0.1
+      bollinger_bands: 0.15
+    max_exposure_multiplier: 1.0
+  bear_chop:
+    enabled_strategies: [ma, rsi, stochastic, stochrsi, macd, retracement, bollinger_bands]
+    weights:
+      ma: 0.15
+      rsi: 0.15
+      stochastic: 0.15
+      stochrsi: 0.15
+      macd: 0.15
+      retracement: 0.1
+      bollinger_bands: 0.15
+    max_exposure_multiplier: 1.0
+
+# Same permissive regime_adaptive_params as max_volume
+regime_adaptive_params:
+  low_vol_ranging:
+    ma:
+      short_period: 6
+      long_period: 20
+      min_crossover_pct: 0.002
+    rsi:
+      rsi_period: 7
+      oversold_level: 42
+      overbought_level: 58
+    stochastic:
+      k_period: 8
+      d_period: 3
+      oversold_level: 28
+      overbought_level: 72
+      # Soft upstream stoch signal quality (stoch-upstream-signal-quality worktree; see also max_volume.yaml):
+      # Opt1 (proxies) + Opt2 (territory) + Opt4 (MTF bias 20c soft 'mtf:counter_bias_20c_soft')
+      # Symmetric stochrsi support. Soft-only, volume-first, config-driven.
+      # Example tuned from Apr/2026 matrix 50% SL lift (17-23pt, 100% tags on bad stoch signals).
+      bad_regime_oversold_delta: 5
+      bad_regime_overbought_delta: -5
+      proxy_tight_range_threshold: 0.008
+      proxy_bad_setup_range_threshold: 0.015
+      proxy_bad_setup_prior_ret_threshold: 0.001
+      proxy_vol_z_threshold: 1.5
+      proxy_conf_mult_tight_rng: 0.92
+      proxy_conf_mult_bad_setup: 0.80
+      proxy_conf_mult_vol_expand: 0.90
+      mtf_bias_lookback: 20
+      mtf_bias_conf_mult: 0.92
+      mtf_bias_tag: 'mtf:counter_bias_20c_soft'
+    stochrsi:
+      rsi_period: 7
+      k_period: 5
+      d_period: 3
+      oversold_level: 28
+      overbought_level: 72
+    macd:
+      fast_period: 5
+      slow_period: 15
+      signal_period: 3
+    bollinger_bands:
+      bb_period: 12
+      bb_std_dev: 1.5
+    retracement:
+      min_swing_pct: 0.2
+
+# Zero cooldowns + very low confidence
+cooldowns:
+  low_vol_ranging: 0
+  default: 0
+
+confidence_thresholds_legacy:
+  low_vol_ranging: 0.05
+  default: 0.05
+
+position_sizing:
+  min_risk_pct: 0.01
+  max_risk_pct: 0.05
+  min_position_value_usdt: 20.0
+
+kelly_position_sizing:
+  min_position_pct: 0.2
+  max_position_pct: 30.0
+
+backtest_detailed_export: true
+ATTACH_ENTRY_CONTEXT: true  # ensures prior/adverse/atr/entry_context always populated for volume+rich paths (IL/dyn/v2/upstream soft + future tables); complements rich mq/hyp join. See deeper enriched analysis in PLAN + lessons.
+use_regime_adaptation: true
+exit_on_opposite_signal: false
+
+safety_rails:
+  enabled: true
+  max_dd_per_trade_pct: -0.20
+  cooldown_after_ladder_hours: 0
+  cooldown_after_force_close_hours: 0
+
+dca_ladder:
+  enabled: false
+anti_martingale_lite:
+  enabled: false
+
+regime_strategy_blacklist: {}
+
+# === Rich-state Intelligence Layer (empirical tables preferred when available) ===
+# Philosophy: legacy core (this config) generates volume; this layer applies soft adjustments from rich data.
+intelligence_layer:
+  enabled: true
+  mode: "empirical_v1"
+  rich_state_parquet: "logs/rich_volume_baseline_60d_real_batch2/rich_state_2026_2026-03-18_2026-05-17_every2.parquet"  # re-generated with real Batch2 (canonical_2026-06_unified) for true quality/hyp features in Layer. Used in rich full Shadow paper validation phase (2026-06-02): harness flow verified, shadow rich support, paper comps emitted, deeper pandas done. v2 lift visible in rich within-run.
+  # Multi-period (60d+180d) empirical tables from 124 rich-labeled trades. Data-driven soft conf/size.
+  empirical_tables_path: "logs/empirical_intelligence_tables/full_5year_2022_to_2026_expanded_20260603/empirical_intelligence_tables.json"  # FULL 5-YEAR (2022 487 + 2023 214 + 2024 380 + 2025 ~228 +60d89 +180d411) = 1809 trades / 40 qb entries. Complete sources 2022-2026. Ultimate empirical foundation for soft Layer. 5y expansion complete. Note: bad-regime exp added rsi_mean_reversion (mean-reversion) + atr_squeeze (in allocation); future volume runs with exp config will populate their buckets. Initial exp showed lift in low_vol.
+  # Regime-Adaptive Ensemble / Dynamic Allocation (regime-adaptive-ensemble-dynamic worktree)
+  # Use for bad-regime dynamic allocation tests (full power with rich_state_parquet + empirical_tables_path).
+  # Philosophy (soft, volume first): permissive legacy volume gen core; IL provides 100% soft relative mults (no hard filters/blacklists/relax); dyn augments the empirical scorer by favoring historically-superior strats *inside* poor regimes when current rich (hmm+mq+hyp_rr) matches known-bad buckets. Reversible (enabled:false -> passthrough 1.0), auditable via dynamic_ensemble_* fields + _dyn_ens_ tags in reasons. Always preserves volume base.
+  # Evidence from 5y tables (see full_5year... and final_5year_refined_20260604): 
+  #   hmm0 qhigh: stochastic n44 wr0.23 mean-2.14 (worst, dominant SL source ~64%+); macd n35 wr0.34 mp-1.79; stochrsi wr0.44 mp+0.12 (better); rsi_mean n43 wr0.26 mp-1.04; atr worst.
+  #   hmm3 qhigh: macd n31 wr0.516 +1.27 (strong); stochrsi wr0.46 +0.86; retr wr0.43 +0.61; stochastic n110 wr0.36 +0.13; ...
+  # => dyn soft-alloc turns "bad regime" into selectable opportunity inside it (e.g. downweight stoch to ~0.6, boost macd/stochrsi ~1.15 relative).
+  # See: trading_bot/strategies/helpers/intelligence_layer.py:compute_dynamic_ensemble_weights + apply (and docstring), STRATEGY_REFINEMENT_WORKTREE_PLAN.md (investigation section), vectorized_backtester post-IL group rescale.
+  # mode "table_rich" reuses the tables_path + rich for per-sig apply + shared-bar ensemble.
+  dynamic_ensemble:
+    enabled: true
+    mode: "table_rich"
+# 2026-06-02: rich-shadow-paper phase used this config + exact 60d Batch2 rich parquet; flow confirmed (layer_mq, empirical_exit_v2 17/35, "rich state enabled"); v2 lift within (58.8% SL v2 vs 100% non bad); Shadow paper comp emitted w/ 62.9 reval. Keep for paper/Shadow validation. Entry ctx ported separately for volume rich features.
+# Bg sub 019e88d0 (attachment fix): layer_mq alias + expanded trade copy + il_cfg dict robustness + test export; enabled reliable layer_* / empirical_exit_v2 in exports for rich runs (pre-fix often missing despite Layer apply). Post-fix 27tr/35tr re-runs + pandas confirmed v2 triggers on full rich bad stoch. Fixes in main+wt.
+# Bg sub 019e88db-2287 (Shadow paper tick test): validated _apply + tick emit of paper_bad_regime_comparison (w/ 62.9 reval baseline) for bad regimes only; rich lookup + Layer+v2 sim exercised; main parity confirmed; no code changes needed. /tmp/test script for repro. Strengthens paper validation.
+# 2026-06-02 this phase: copied to regime_adaptive_ensemble_rich_60d.yaml + enabled dyn for full-power rich verifies (bypass harness path issues); hardened IL for unbound. See exec log in STRATEGY...PLAN.md .

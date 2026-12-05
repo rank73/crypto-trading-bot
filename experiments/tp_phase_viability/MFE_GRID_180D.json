@@ -1,0 +1,299 @@
+{
+  "days": 180,
+  "grid": [
+    {
+      "label": "bc3_bt3",
+      "bc_tp": 0.03,
+      "bt_tp": 0.03,
+      "bc_sl": 0.07,
+      "bt_sl": 0.05,
+      "pnl": 24.559300000000803,
+      "pnl_pct": 0.24559300000000805,
+      "trades": 275,
+      "win_rate": 57.45454545454546,
+      "max_dd": 1.3403789633653846,
+      "exit_reasons": {
+        "take_profit": 126,
+        "stop_loss": 81,
+        "max_hold": 57,
+        "no_progress": 11
+      },
+      "bear_exits": {
+        "bear_chop:take_profit": 16,
+        "bear_trend:max_hold": 1,
+        "bear_trend:take_profit": 37,
+        "bear_trend:stop_loss": 21,
+        "bear_chop:stop_loss": 4,
+        "bear_chop:no_progress": 11,
+        "bear_chop:max_hold": 12
+      },
+      "mfe_bear_chop": {
+        "n": 43,
+        "p50": 1.9474013354761917,
+        "p75": 3.394707509391893,
+        "p90": 3.87967033832869,
+        "max": 4.847589695877181
+      },
+      "mfe_bear_trend": {
+        "n": 59,
+        "p50": 3.059710902570227,
+        "p75": 3.3067645903904714,
+        "p90": 3.6391018088670215,
+        "max": 6.975167491412354
+      },
+      "log": "mfe_grid_bc3_bt3_180d.json"
+    },
+    {
+      "label": "bc4_bt4",
+      "bc_tp": 0.04,
+      "bt_tp": 0.04,
+      "bc_sl": 0.07,
+      "bt_sl": 0.05,
+      "pnl": 29.369000000000597,
+      "pnl_pct": 0.29369000000000595,
+      "trades": 255,
+      "win_rate": 50.98039215686274,
+      "max_dd": 1.8554079868441795,
+      "exit_reasons": {
+        "take_profit": 103,
+        "stop_loss": 92,
+        "no_progress": 9,
+        "max_hold": 51
+      },
+      "bear_exits": {
+        "bear_chop:take_profit": 16,
+        "bear_chop:no_progress": 9,
+        "bear_chop:max_hold": 11,
+        "bear_trend:take_profit": 27,
+        "bear_trend:stop_loss": 25,
+        "bear_chop:stop_loss": 7,
+        "bear_trend:max_hold": 2
+      },
+      "mfe_bear_chop": {
+        "n": 43,
+        "p50": 2.603542395171471,
+        "p75": 4.19360978223069,
+        "p90": 4.709102446038367,
+        "max": 5.052327679538082
+      },
+      "mfe_bear_trend": {
+        "n": 54,
+        "p50": 4.009822410993022,
+        "p75": 4.198873198478789,
+        "p90": 4.383039610535833,
+        "max": 8.027026631091925
+      },
+      "log": "mfe_grid_bc4_bt4_180d.json"
+    },
+    {
+      "label": "bc5_bt5",
+      "bc_tp": 0.05,
+      "bt_tp": 0.05,
+      "bc_sl": 0.07,
+      "bt_sl": 0.05,
+      "pnl": -193.6905999999999,
+      "pnl_pct": -1.936905999999999,
+      "trades": 234,
+      "win_rate": 47.008547008547005,
+      "max_dd": 2.213726000000006,
+      "exit_reasons": {
+        "stop_loss": 76,
+        "take_profit": 78,
+        "no_progress": 20,
+        "max_hold": 60
+      },
+      "bear_exits": {
+        "bear_chop:no_progress": 20,
+        "bear_chop:max_hold": 25,
+        "bear_trend:take_profit": 31,
+        "bear_trend:stop_loss": 15,
+        "bear_chop:take_profit": 9,
+        "bear_chop:stop_loss": 3,
+        "bear_trend:max_hold": 3
+      },
+      "mfe_bear_chop": {
+        "n": 57,
+        "p50": 1.9474013354761917,
+        "p75": 4.19360978223069,
+        "p90": 5.152823362968542,
+        "max": 5.600918927500452
+      },
+      "mfe_bear_trend": {
+        "n": 49,
+        "p50": 5.0786571596101275,
+        "p75": 5.216244038632968,
+        "p90": 5.488882952282404,
+        "max": 8.318532940116533
+      },
+      "log": "mfe_grid_bc5_bt5_180d.json"
+    },
+    {
+      "label": "bc6_bt6",
+      "bc_tp": 0.06,
+      "bt_tp": 0.06,
+      "bc_sl": 0.07,
+      "bt_sl": 0.05,
+      "pnl": -220.54860000000008,
+      "pnl_pct": -2.205486000000001,
+      "trades": 217,
+      "win_rate": 43.31797235023041,
+      "max_dd": 2.2252570000000014,
+      "exit_reasons": {
+        "stop_loss": 77,
+        "no_progress": 14,
+        "take_profit": 61,
+        "max_hold": 65
+      },
+      "bear_exits": {
+        "bear_chop:no_progress": 14,
+        "bear_chop:max_hold": 25,
+        "bear_trend:stop_loss": 23,
+        "bear_trend:take_profit": 24,
+        "bear_trend:max_hold": 12,
+        "bear_chop:take_profit": 6,
+        "bear_chop:stop_loss": 2
+      },
+      "mfe_bear_chop": {
+        "n": 47,
+        "p50": 1.8559584112261336,
+        "p75": 3.1193758884424687,
+        "p90": 6.1353311927696375,
+        "max": 6.99219604739328
+      },
+      "mfe_bear_trend": {
+        "n": 59,
+        "p50": 5.362218930137716,
+        "p75": 6.388830347734455,
+        "p90": 6.993608567973738,
+        "max": 8.59071103995127
+      },
+      "log": "mfe_grid_bc6_bt6_180d.json"
+    },
+    {
+      "label": "bc7_bt7",
+      "bc_tp": 0.07,
+      "bt_tp": 0.07,
+      "bc_sl": 0.07,
+      "bt_sl": 0.05,
+      "pnl": -276.79320000000007,
+      "pnl_pct": -2.767932000000001,
+      "trades": 211,
+      "win_rate": 40.28436018957346,
+      "max_dd": 2.767932000000001,
+      "exit_reasons": {
+        "stop_loss": 81,
+        "no_progress": 11,
+        "max_hold": 67,
+        "take_profit": 52
+      },
+      "bear_exits": {
+        "bear_chop:no_progress": 11,
+        "bear_chop:max_hold": 25,
+        "bear_trend:stop_loss": 23,
+        "bear_trend:take_profit": 21,
+        "bear_trend:max_hold": 13,
+        "bear_chop:stop_loss": 3,
+        "bear_chop:take_profit": 5
+      },
+      "mfe_bear_chop": {
+        "n": 44,
+        "p50": 2.286186167272016,
+        "p75": 3.3410827732253003,
+        "p90": 7.002158874233761,
+        "max": 7.723691040252052
+      },
+      "mfe_bear_trend": {
+        "n": 57,
+        "p50": 5.107281823235129,
+        "p75": 7.083746558124622,
+        "p90": 8.027026631091925,
+        "max": 8.84699241763321
+      },
+      "log": "mfe_grid_bc7_bt7_180d.json"
+    },
+    {
+      "label": "bc4_bt4_asym",
+      "bc_tp": 0.04,
+      "bt_tp": 0.04,
+      "bc_sl": 0.07,
+      "bt_sl": 0.05,
+      "pnl": 29.369000000000597,
+      "pnl_pct": 0.29369000000000595,
+      "trades": 255,
+      "win_rate": 50.98039215686274,
+      "max_dd": 1.8554079868441795,
+      "exit_reasons": {
+        "take_profit": 103,
+        "stop_loss": 92,
+        "no_progress": 9,
+        "max_hold": 51
+      },
+      "bear_exits": {
+        "bear_chop:take_profit": 16,
+        "bear_chop:no_progress": 9,
+        "bear_chop:max_hold": 11,
+        "bear_trend:take_profit": 27,
+        "bear_trend:stop_loss": 25,
+        "bear_chop:stop_loss": 7,
+        "bear_trend:max_hold": 2
+      },
+      "mfe_bear_chop": {
+        "n": 43,
+        "p50": 2.603542395171471,
+        "p75": 4.19360978223069,
+        "p90": 4.709102446038367,
+        "max": 5.052327679538082
+      },
+      "mfe_bear_trend": {
+        "n": 54,
+        "p50": 4.009822410993022,
+        "p75": 4.198873198478789,
+        "p90": 4.383039610535833,
+        "max": 8.027026631091925
+      },
+      "log": "mfe_grid_bc4_bt4_asym_180d.json"
+    }
+  ],
+  "winner": {
+    "label": "bc4_bt4",
+    "bc_tp": 0.04,
+    "bt_tp": 0.04,
+    "bc_sl": 0.07,
+    "bt_sl": 0.05,
+    "pnl": 29.369000000000597,
+    "pnl_pct": 0.29369000000000595,
+    "trades": 255,
+    "win_rate": 50.98039215686274,
+    "max_dd": 1.8554079868441795,
+    "exit_reasons": {
+      "take_profit": 103,
+      "stop_loss": 92,
+      "no_progress": 9,
+      "max_hold": 51
+    },
+    "bear_exits": {
+      "bear_chop:take_profit": 16,
+      "bear_chop:no_progress": 9,
+      "bear_chop:max_hold": 11,
+      "bear_trend:take_profit": 27,
+      "bear_trend:stop_loss": 25,
+      "bear_chop:stop_loss": 7,
+      "bear_trend:max_hold": 2
+    },
+    "mfe_bear_chop": {
+      "n": 43,
+      "p50": 2.603542395171471,
+      "p75": 4.19360978223069,
+      "p90": 4.709102446038367,
+      "max": 5.052327679538082
+    },
+    "mfe_bear_trend": {
+      "n": 54,
+      "p50": 4.009822410993022,
+      "p75": 4.198873198478789,
+      "p90": 4.383039610535833,
+      "max": 8.027026631091925
+    },
+    "log": "mfe_grid_bc4_bt4_180d.json"
+  }
+}

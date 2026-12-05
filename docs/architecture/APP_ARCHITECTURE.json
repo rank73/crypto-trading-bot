@@ -1,0 +1,497 @@
+{
+  "$schema_comment": "Whole-app architecture map for crypto-trading-bot-clean. Generated 2026-07-22. Companion HTML: APP_ARCHITECTURE.html",
+  "meta": {
+    "title": "Crypto Trading Bot — Application Architecture",
+    "repo": "crypto-trading-bot-clean",
+    "path": ".",
+    "generated_at_utc": "2026-07-22T21:42Z",
+    "git_tip": "7f8be46",
+    "branch": "champion/soak",
+    "scope": "entire application: product package, CLI, configs, ops, research harness, data, monitoring",
+    "companion_docs": [
+      "docs/architecture/APP_ARCHITECTURE.html",
+      "docs/audits/CHAMPION_SOAK_CALL_GRAPH.md",
+      "docs/audits/FILE_SYSTEM_MAP.md",
+      "docs/decisions/CHAMPION_PROGRAM_SPINE.md",
+      "AGENTS.md"
+    ],
+    "stats": {
+      "trading_bot_py_files": 115,
+      "trading_bot_loc_approx": 40086,
+      "scripts_count": 146,
+      "experiment_yamls": 108,
+      "tests_root": 65,
+      "tests_package": 11
+    }
+  },
+  "identity": {
+    "live_economic_sot": {
+      "name": "Champion soak",
+      "arm": "champion_bc72h_progress_dynamic",
+      "config": "experiments/configs/paper_stoch_minimal_v1_bc72h_progress_soak_dynamic_guards.yaml",
+      "status": "logs/paper_status/champion_status.json",
+      "ledger_glob": "logs/paper_status/ledger/champion_*",
+      "launcher": "scripts/launch_d1_soak.sh",
+      "primary_timeframe": "15m",
+      "micro_timeframe": "1m",
+      "symbol": "BTC/USDT",
+      "mode": "paper",
+      "strategy_preset": "stoch_rsi_ens",
+      "trail": false,
+      "funding": true,
+      "max_hold_hours": 336
+    },
+    "comparator": {
+      "name": "Sacred",
+      "config": "experiments/configs/max_volume.yaml",
+      "env": "PAPER_SOAK_ARM=sacred",
+      "role": "volume comparator only — never promotion gate"
+    },
+    "economic_truth_hierarchy": [
+      "ledger JSONL (champion_closed_trades / open_positions)",
+      "status JSON (ops telemetry — not edge SOT)",
+      "Prometheus / Grafana (derived; can lag or hollow)"
+    ]
+  },
+  "layers": [
+    {
+      "id": "cli",
+      "name": "CLI / entry",
+      "path": "main.py",
+      "role": "Mode router: paper | live | backtest (CLI backtest import currently broken)"
+    },
+    {
+      "id": "config",
+      "name": "Configuration",
+      "paths": ["config.yaml", "experiments/configs/", "trading_bot/config.py", "trading_bot/config_schema.py", ".env"],
+      "role": "YAML is master switch; Config object + integrity schema fingerprint"
+    },
+    {
+      "id": "product",
+      "name": "Product runtime",
+      "path": "trading_bot/",
+      "role": "TradeEngine spine: signals → filters → execution → ledger/status"
+    },
+    {
+      "id": "strategies",
+      "name": "Strategies",
+      "path": "trading_bot/strategies/",
+      "role": "Signal birth (class strategies live; vectorized runners offline)"
+    },
+    {
+      "id": "exchange",
+      "name": "Exchange / market data",
+      "paths": ["trading_bot/connector.py", "trading_bot/websocket.py"],
+      "role": "BinanceConnector (public/testnet/dry-run) or MockConnector"
+    },
+    {
+      "id": "research_bt",
+      "name": "Research backtest",
+      "paths": ["trading_bot/vectorized_backtester.py", "trading_bot/harness_*.py", "scripts/run_harness_*"],
+      "role": "Offline/vectorized path; not identical to live signal birth"
+    },
+    {
+      "id": "ops",
+      "name": "Ops & sidecars",
+      "paths": ["scripts/", "monitoring/"],
+      "role": "Launch, watchdog, exporter, Grafana, lookout, notifier"
+    },
+    {
+      "id": "data",
+      "name": "Data & models",
+      "paths": ["data/", "models/", "logs/"],
+      "role": "Historical OHLCV, HMM pkl, persistence, soak logs/ledgers"
+    },
+    {
+      "id": "verify",
+      "name": "Verification",
+      "paths": ["tests/", "trading_bot/tests/", "pytest.ini"],
+      "role": "Unit/contract tests; no CI by default"
+    },
+    {
+      "id": "docs",
+      "name": "Governance & docs",
+      "paths": ["docs/", "AGENTS.md", "RESEARCH_LOG.md", "PHASE_STATUS.md"],
+      "role": "Spine, audits, decisions, STE writing standard"
+    }
+  ],
+  "runtime_modes": {
+    "paper": {
+      "entry": "main.py --config <yaml> with MODE=paper",
+      "engine": "TradeEngine.run via run_trading",
+      "connector": "BinanceConnector dry-run / public typically",
+      "side_effects": ["soak ledger", "status JSON", "paper_signals jsonl"]
+    },
+    "live": {
+      "entry": "main.py --config <yaml> with MODE=live",
+      "engine": "Same TradeEngine; live execution model + reconcile",
+      "connector": "BinanceConnector with keys; non-dry-run risk",
+      "side_effects": ["real orders if enabled"]
+    },
+    "backtest_cli": {
+      "entry": "main.py backtest <symbol> <strategy>",
+      "status": "BROKEN — imports missing trading_bot.backtester",
+      "replacement": "vectorized_backtester + harness scripts"
+    },
+    "vectorized_research": {
+      "entry": "scripts / tests calling vectorized_backtester",
+      "status": "ACTIVE research path"
+    }
+  },
+  "boot_call_chain": [
+    "scripts/launch_d1_soak.sh (or direct python main.py --config …)",
+    "main.main()",
+    "Config(config_path) → validate → config_schema fingerprint → startup_diagnostics → integrity freeze log",
+    "MODE paper/live → run_trading(config)",
+    "RiskManager + strategy_factory.get_strategies_for_config + StrategyManager",
+    "TradeEngine(config, risk, strategy_manager, connector)",
+    "asyncio.run(engine.run()) → restore ledger → reconcile → purge stale → main loop"
+  ],
+  "process_topology": {
+    "champion_main": {
+      "command": "python3 main.py --config experiments/configs/paper_stoch_minimal_v1_bc72h_progress_soak_dynamic_guards.yaml",
+      "pidfile": "logs/paper_status/champion.pid",
+      "role": "sole live economic SOT process"
+    },
+    "sacred_main": {
+      "command": "PAPER_SOAK_ARM=sacred python3 main.py --config experiments/configs/max_volume.yaml",
+      "pidfile": "logs/paper_status/sacred.pid",
+      "role": "comparator"
+    },
+    "sidecars": [
+      {
+        "id": "metrics_exporter",
+        "script": "scripts/champion_prometheus_exporter.py",
+        "launcher": "scripts/launch_metrics_exporter.sh",
+        "port": 9101,
+        "reads": ["champion_status.json", "ledger"]
+      },
+      {
+        "id": "watchdog",
+        "script": "scripts/paper_soak_watchdog.py",
+        "launcher": "scripts/start_watchdog_loop.sh",
+        "interval_s": 300
+      },
+      {
+        "id": "signal_watcher",
+        "scripts": ["scripts/watch_champion_human.py", "scripts/watch_champion_inconsistencies.py"],
+        "launcher": "scripts/launch_champion_signal_watcher.sh"
+      },
+      {
+        "id": "trade_notifier",
+        "script": "scripts/champion_trade_notifier.py",
+        "port_notes": "Telegram outbound"
+      },
+      {
+        "id": "telegram_webhook",
+        "script": "scripts/grafana_telegram_webhook.py",
+        "port": 9108
+      },
+      {
+        "id": "lookout",
+        "script": "scripts/lookout_stream.py",
+        "launcher": "scripts/launch_lookout.sh"
+      }
+    ],
+    "monitoring_stack": {
+      "compose": "monitoring/docker-compose.yml",
+      "prometheus": "monitoring/prometheus.yml",
+      "grafana_dashboards": [
+        "paper_soak_overview",
+        "sacred_soak_overview",
+        "capacity_v2_soak_overview",
+        "grc_bear_spot_overview",
+        "rthi_witness_overview",
+        "champion_lookout"
+      ],
+      "systemd": "monitoring/systemd/paper-soak-monitoring.service"
+    },
+    "parallel_research_soaks": [
+      {"name": "Capacity V2", "typical_port": 9103, "worktree": "champion-scalp-1m"},
+      {"name": "GRC bear spot", "typical_port": 9104, "worktree": "grc-bear-spot"},
+      {"name": "RTHI witness", "typical_port": 9102, "worktree": "opportunity-perception-rthi"},
+      {"name": "Breakout dual-TF", "typical_port": 9105, "status": "often down"}
+    ]
+  },
+  "modules": {
+    "spine": [
+      {"file": "trading_bot/engine.py", "loc": 603, "role": "TradeEngine main loop, orchestration"},
+      {"file": "trading_bot/execution.py", "loc": 1723, "role": "ExecutionEngine: entries, exits, dry-run, harness branch"},
+      {"file": "trading_bot/execution_helpers.py", "loc": 3393, "role": "SL/TP/trail freeze, sizing, research filters, structure_tp apply"},
+      {"file": "trading_bot/strategy_manager.py", "loc": 1020, "role": "Multi-strategy signal gen, aggregation, regime"},
+      {"file": "trading_bot/strategy_factory.py", "loc": 300, "role": "Presets: stoch_rsi_ens, stoch_minimal, modern, legacy"},
+      {"file": "trading_bot/signal_processor.py", "loc": 200, "role": "Throttle + get_strategy_signals bridge"},
+      {"file": "trading_bot/risk_manager.py", "loc": 868, "role": "Risk shell, daily loss, kill switch hooks"},
+      {"file": "trading_bot/connector.py", "loc": 1461, "role": "Binance + Mock exchange I/O"},
+      {"file": "trading_bot/config.py", "loc": 1092, "role": "Config load / attributes from YAML"}
+    ],
+    "filters_and_guards": [
+      {"file": "trading_bot/live_signal_filters.py", "loc": 1154, "role": "Pre-exec filter stack + structure_tp live filter"},
+      {"file": "trading_bot/live_execution_adapter.py", "role": "Regime SL/TP + helpers sizing adapter"},
+      {"file": "trading_bot/micro_confirmation.py", "role": "1m micro filter_at_close"},
+      {"file": "trading_bot/entry_guard_scale_in.py", "role": "Exceptional expand / dynamic scale-in"},
+      {"file": "trading_bot/entry_guard_cap_count.py", "role": "Cap counting"},
+      {"file": "trading_bot/entry_anti_chase_filters.py", "role": "Reentry ceiling / extension guard"},
+      {"file": "trading_bot/slot_release.py", "role": "Release idle winners for exceptional incoming"},
+      {"file": "trading_bot/structure_tp.py", "role": "Extended-only structure TP policy"},
+      {"file": "trading_bot/grc_research_filters.py", "role": "GRC research filters"},
+      {"file": "trading_bot/grc_structure.py", "role": "GRC structure helpers"}
+    ],
+    "regime": [
+      {"file": "trading_bot/regime.py", "role": "Regime types / helpers"},
+      {"file": "trading_bot/regime_hmm.py", "role": "HMM model load / predict"},
+      {"file": "trading_bot/regime_service.py", "role": "LiveRegimeService"},
+      {"file": "trading_bot/regime_selector.py", "role": "Selector config"},
+      {"file": "trading_bot/selector_runtime.py", "role": "Per-regime weights / RAP hot path"}
+    ],
+    "soak_observability": [
+      {"file": "trading_bot/soak_persistence.py", "role": "Ledgers, open restore, ops counters, RTHI shadow hooks"},
+      {"file": "trading_bot/soak_metrics.py", "role": "In-process metrics counters"},
+      {"file": "trading_bot/soak_prometheus.py", "role": "Prometheus metric definitions from status"},
+      {"file": "trading_bot/status_snapshot.py", "role": "Write champion_status.json"},
+      {"file": "trading_bot/soak_event_scanner.py", "role": "Event scanning for ops"},
+      {"file": "trading_bot/soak_bar_recorder.py", "role": "1m bar recording"},
+      {"file": "trading_bot/soak_grafana_api.py", "role": "Grafana API helpers"},
+      {"file": "trading_bot/observability.py", "role": "General observability"},
+      {"file": "trading_bot/trade_notify.py", "role": "Trade event → notify pipeline"},
+      {"file": "trading_bot/rthi_shadow_tags.py", "role": "Observe-only RTHI co-tags"},
+      {"file": "trading_bot/champion_signals_paths.py", "role": "Canonical signal jsonl paths"}
+    ],
+    "execution_support": [
+      {"file": "trading_bot/position_manager.py", "role": "Position lifecycle + persistence bridge"},
+      {"file": "trading_bot/persistence.py", "role": "data/persistence/*.json"},
+      {"file": "trading_bot/order_tracker.py", "role": "Order tracking"},
+      {"file": "trading_bot/funding.py", "role": "Funding accrual"},
+      {"file": "trading_bot/fee_math.py", "role": "Fee math"},
+      {"file": "trading_bot/harness_execution_bridge.py", "role": "Harness path when parity helpers ON"},
+      {"file": "trading_bot/harness_signal_pipeline.py", "role": "Harness signal pipeline"},
+      {"file": "trading_bot/live_reconcile.py", "role": "Startup open vs ledger reconcile"},
+      {"file": "trading_bot/measurement_integrity.py", "role": "Integrity freeze params logging"},
+      {"file": "trading_bot/ohlcv_time.py", "role": "OHLCV time helpers"}
+    ],
+    "data_and_bt": [
+      {"file": "trading_bot/data_loader.py", "role": "Historical data load"},
+      {"file": "trading_bot/cache.py", "role": "Cache"},
+      {"file": "trading_bot/historical_data_sync.py", "role": "Sync OHLCV"},
+      {"file": "trading_bot/vectorized_backtester.py", "loc": 1279, "role": "Active research backtester"},
+      {"file": "trading_bot/backtester.py.deprecated", "role": "Deprecated; CLI still references missing module"},
+      {"file": "trading_bot/shadow.py", "role": "ShadowRunner (champion OFF)"}
+    ],
+    "strategies": [
+      {"file": "trading_bot/strategies/stochastic.py", "role": "Champion component"},
+      {"file": "trading_bot/strategies/rsi.py", "role": "Champion component"},
+      {"file": "trading_bot/strategies/stochrsi.py", "role": "StochRSI"},
+      {"file": "trading_bot/strategies/ma_crossover.py", "role": "MA crossover"},
+      {"file": "trading_bot/strategies/macd.py", "role": "MACD"},
+      {"file": "trading_bot/strategies/bollinger_bands.py", "role": "Bollinger"},
+      {"file": "trading_bot/strategies/state_native.py", "role": "State-native research"},
+      {"file": "trading_bot/strategies/state_native_ranging.py", "role": "State-native ranging"},
+      {"file": "trading_bot/strategies/retracement.py", "role": "Retracement"},
+      {"file": "trading_bot/strategies/regime_allocator.py", "role": "Regime allocation"},
+      {"file": "trading_bot/strategies/kelly_position_sizer.py", "role": "Kelly sizing"},
+      {"file": "trading_bot/strategies/helpers/strategy_runners.py", "role": "Vectorized runners (offline)"},
+      {"file": "trading_bot/strategies/helpers/intelligence_layer.py", "role": "IL (champion OFF)"},
+      {"file": "trading_bot/strategies/helpers/batch2_rich.py", "role": "Rich state batch2"},
+      {"file": "trading_bot/strategies/helpers/smc_proxies.py", "role": "SMC proxies"}
+    ],
+    "infra_misc": [
+      {"file": "trading_bot/startup_diagnostics.py", "role": "PID/git/host startup dump"},
+      {"file": "trading_bot/config_schema.py", "role": "Integrity field schema"},
+      {"file": "trading_bot/safe_ops.py", "role": "Non-fatal safe ops"},
+      {"file": "trading_bot/logger.py", "role": "Logging helpers"},
+      {"file": "trading_bot/telegram_client.py", "role": "Telegram API"},
+      {"file": "trading_bot/alert_manager.py", "role": "Alerts (legacy)"},
+      {"file": "trading_bot/optimization/", "role": "Optuna / train pipeline (research)"},
+      {"file": "trading_bot/portfolio/", "role": "Portfolio decision engine (research)"}
+    ]
+  },
+  "filter_stack_order": [
+    {"step": 1, "name": "freshness", "module": "live_signal_filters"},
+    {"step": 2, "name": "emit_once", "module": "live_signal_filters"},
+    {"step": 3, "name": "research_entry_context", "module": "execution_helpers"},
+    {"step": 4, "name": "regime_strategy_blacklist", "module": "live_signal_filters"},
+    {"step": 5, "name": "cooldown", "module": "live_signal_filters"},
+    {"step": 6, "name": "regime_confidence", "module": "live_signal_filters"},
+    {"step": 7, "name": "smc", "module": "live_signal_filters", "champion": "usually off"},
+    {"step": 8, "name": "anti_chase", "module": "entry_anti_chase_filters"},
+    {"step": 9, "name": "micro_confirmation", "module": "micro_confirmation", "tf": "1m"},
+    {"step": 10, "name": "entry_guards_scale_in_caps", "module": "entry_guard_*"},
+    {"step": 11, "name": "structure_tp_live", "module": "structure_tp via live_signal_filters"},
+    {"step": 12, "name": "allow_short_trading", "module": "live_signal_filters", "note": "shorts often disabled"},
+    {"step": 13, "name": "regime_sl_tp", "module": "live_execution_adapter"},
+    {"step": 14, "name": "helpers_sizing", "module": "execution_helpers"},
+    {"step": 15, "name": "execute", "module": "execution + optional harness bridge"},
+    {"step": 16, "name": "slot_release_on_cap", "module": "slot_release", "when": "cap blocked + exceptional incoming"}
+  ],
+  "steady_state_loop": {
+    "market_data_interval_s": 60,
+    "strategy_signal_interval_s": 10,
+    "steps": [
+      "fetch market data (connector)",
+      "micro confirmation refresh_intrabar",
+      "optional 1m soak bar record",
+      "SignalProcessor → StrategyManager.generate_all_signals (15m OHLCV + HMM + strategies + selector)",
+      "apply_regime_sl_tp_to_signal",
+      "apply_live_pre_execution_filters (+ structure_tp)",
+      "apply_execution_helpers_to_signal",
+      "check_exits_for_incoming_signals",
+      "execute_signals (harness or classic)",
+      "ledger open/close + optional rthi_shadow_tags",
+      "status_snapshot write on interval"
+    ]
+  },
+  "dual_paths": [
+    {
+      "id": "signal_birth",
+      "a": "Live class strategies (StochasticStrategy, RSIStrategy) via StrategyManager",
+      "b": "Vectorized strategy_runners / vectorized_backtester",
+      "risk": "Offline BT ≠ live paper signal set"
+    },
+    {
+      "id": "execution",
+      "a": "Classic ExecutionEngine._process_entry/exit",
+      "b": "harness_execution_bridge when enable_execution_helpers_parity",
+      "risk": "Champion uses harness path; Sacred classic can differ"
+    },
+    {
+      "id": "accounting",
+      "a": "status_snapshot realized / open telemetry",
+      "b": "ledger JSONL economic SOT",
+      "risk": "Edge claims must use ledger + clean windows"
+    },
+    {
+      "id": "timescale",
+      "a": "15m primary thesis / SL-TP / regime",
+      "b": "1m micro confirmation",
+      "risk": "Do not treat unfinished 15m as finished primary"
+    },
+    {
+      "id": "config_identity",
+      "a": "Experiment YAML via --config",
+      "b": "Root config.yaml if --config omitted",
+      "risk": "Second economic identity"
+    }
+  ],
+  "data_stores": {
+    "runtime": [
+      {"path": "logs/paper_status/champion_status.json", "role": "ops status"},
+      {"path": "logs/paper_status/ledger/champion_closed_trades.jsonl", "role": "closed trade SOT"},
+      {"path": "logs/paper_status/ledger/champion_open_positions.jsonl", "role": "open restore SOT"},
+      {"path": "logs/paper_status/ledger/champion_ops_counters.json", "role": "ops counters"},
+      {"path": "logs/paper_status/ledger/champion_rthi_shadow_tags.jsonl", "role": "RTHI co-tags"},
+      {"path": "logs/paper_rich/<arm>/paper_signals_YYYYMMDD.jsonl", "role": "emitted signals"},
+      {"path": "logs/paper_status/champion_soak.log", "role": "process log"},
+      {"path": "data/persistence/champion_positions.json", "role": "legacy persistence (may be empty; ledger preferred)"}
+    ],
+    "models": [
+      {"path": "models/hmm_regime_model.pkl", "role": "HMM regime"},
+      {"path": "models/*scaler*", "role": "HMM scaler"}
+    ],
+    "historical": [
+      {"path": "data/historical/", "role": "OHLCV corpus for BT/research"}
+    ]
+  },
+  "edges": [
+    {"from": "main.py", "to": "trading_bot.config.Config", "type": "loads"},
+    {"from": "main.py", "to": "trading_bot.engine.TradeEngine", "type": "runs"},
+    {"from": "TradeEngine", "to": "BinanceConnector", "type": "market_data"},
+    {"from": "TradeEngine", "to": "SignalProcessor", "type": "calls"},
+    {"from": "SignalProcessor", "to": "StrategyManager", "type": "calls"},
+    {"from": "StrategyManager", "to": "StochasticStrategy", "type": "signal_birth"},
+    {"from": "StrategyManager", "to": "RSIStrategy", "type": "signal_birth"},
+    {"from": "StrategyManager", "to": "LiveRegimeService", "type": "regime"},
+    {"from": "StrategyManager", "to": "selector_runtime", "type": "weights"},
+    {"from": "TradeEngine", "to": "live_signal_filters", "type": "filter"},
+    {"from": "live_signal_filters", "to": "micro_confirmation", "type": "filter"},
+    {"from": "live_signal_filters", "to": "structure_tp", "type": "filter"},
+    {"from": "live_signal_filters", "to": "entry_guard_scale_in", "type": "filter"},
+    {"from": "TradeEngine", "to": "ExecutionEngine", "type": "execute"},
+    {"from": "ExecutionEngine", "to": "harness_execution_bridge", "type": "optional"},
+    {"from": "ExecutionEngine", "to": "slot_release", "type": "on_cap"},
+    {"from": "ExecutionEngine", "to": "soak_persistence", "type": "ledger"},
+    {"from": "soak_persistence", "to": "rthi_shadow_tags", "type": "observe"},
+    {"from": "TradeEngine", "to": "status_snapshot", "type": "write"},
+    {"from": "champion_prometheus_exporter", "to": "status_snapshot files", "type": "scrape"},
+    {"from": "Prometheus", "to": "Grafana", "type": "datasource"},
+    {"from": "paper_soak_watchdog", "to": "champion main", "type": "supervise"}
+  ],
+  "config_surface": {
+    "live": "experiments/configs/paper_stoch_minimal_v1_bc72h_progress_soak_dynamic_guards.yaml",
+    "comparator": "experiments/configs/max_volume.yaml",
+    "default_root": "config.yaml",
+    "map_doc": "experiments/configs/LIVE.md",
+    "groups": [
+      "paper_stoch_*",
+      "max_volume*",
+      "micro_entry_* (closed research)",
+      "trail_ablation_*",
+      "H-1001_* (closed)",
+      "ablation_*",
+      "test_*"
+    ]
+  },
+  "scripts_taxonomy": {
+    "ops_launch": [
+      "launch_d1_soak.sh",
+      "restart_champion_soak.sh",
+      "launch_metrics_exporter.sh",
+      "start_watchdog_loop.sh",
+      "launch_champion_signal_watcher.sh",
+      "launch_trade_notifier.sh",
+      "launch_paper_soak_monitoring.sh",
+      "launch_lookout.sh",
+      "install_paper_soak_monitoring_service.sh"
+    ],
+    "ops_health": [
+      "paper_soak_watchdog.py",
+      "infra_health_check.py",
+      "champion_signal_watcher_health.py",
+      "champion_error_sweep.py",
+      "check_paper_status.py",
+      "audit_soak_integrity.py"
+    ],
+    "observability": [
+      "champion_prometheus_exporter.py",
+      "champion_trade_notifier.py",
+      "grafana_telegram_webhook.py",
+      "lookout_stream.py",
+      "build_paper_soak_dashboard.py"
+    ],
+    "research_harness": [
+      "run_harness_signal_replay.py",
+      "run_historical_paper_replay.py",
+      "run_monte_carlo_minimal.py",
+      "vectorized path via tests"
+    ],
+    "closed_program_tools": [
+      "mspr_phase*.py",
+      "entry_locked_pure_exit.py",
+      "build_micro_entry_buckets.py",
+      "label_forward_path_micro.py"
+    ]
+  },
+  "tests": {
+    "layout": ["tests/", "trading_bot/tests/"],
+    "config": "pytest.ini",
+    "collect_approx": 403,
+    "focus_areas": [
+      "structure_tp",
+      "slot_release",
+      "entry_guard_scale_in",
+      "soak_persistence",
+      "watchdog",
+      "watcher",
+      "funding",
+      "harness MTM",
+      "vectorized_backtester"
+    ]
+  },
+  "known_gaps": [
+    "CLI main.py backtest imports missing trading_bot.backtester",
+    "No CI pipeline",
+    "Live class signal birth ≠ vectorized BT birth",
+    "Status vs ledger dual accounting",
+    "udisks mount rename breaks absolute-path sidecars if not relaunched",
+    "Root config.yaml is alternate identity without --config"
+  ]
+}

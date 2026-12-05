@@ -1,0 +1,307 @@
+{
+  "baseline": {
+    "file": "phase_viability_baseline_60d.json",
+    "pnl": 100.4372000000003,
+    "pnl_pct": 1.004372000000003,
+    "trades": 47,
+    "win_rate": 40.42553191489361,
+    "max_dd_pct": 0.8801097529553858,
+    "tp_hit": 9,
+    "tp_rate_pct": 19.1,
+    "sl_hit": 23,
+    "max_hold": 15,
+    "trailing": 0,
+    "by_regime_exit": {
+      "low_vol_ranging": {
+        "stop_loss": 12,
+        "max_hold": 9,
+        "take_profit": 7
+      },
+      "bear_trend": {
+        "stop_loss": 8,
+        "max_hold": 6
+      },
+      "high_vol_chaos": {
+        "stop_loss": 3,
+        "take_profit": 2
+      }
+    },
+    "mfe_summary": {
+      "bear_trend": {
+        "n": 14,
+        "p50": 2.850280017497106,
+        "p75": 5.122208743027091,
+        "p90": 9.031456093804294,
+        "max": 9.185299142721401
+      },
+      "high_vol_chaos": {
+        "n": 5,
+        "p50": 2.2781603600788256,
+        "p75": 10.00307950949758,
+        "p90": 10.247704608074276,
+        "max": 10.247704608074276
+      },
+      "low_vol_ranging": {
+        "n": 28,
+        "p50": 2.8851270784030714,
+        "p75": 10.429349684166631,
+        "p90": 10.74086280990488,
+        "max": 10.958900470662144
+      }
+    }
+  },
+  "phase_a_wiring": {
+    "file": "phase_viability_phase_a_wiring_60d.json",
+    "pnl": 96.8721999999998,
+    "pnl_pct": 0.9687219999999979,
+    "trades": 40,
+    "win_rate": 47.5,
+    "max_dd_pct": 1.0239890000000014,
+    "tp_hit": 7,
+    "tp_rate_pct": 17.5,
+    "sl_hit": 9,
+    "max_hold": 22,
+    "trailing": 0,
+    "by_regime_exit": {
+      "low_vol_ranging": {
+        "stop_loss": 5,
+        "max_hold": 11,
+        "take_profit": 6
+      },
+      "bear_trend": {
+        "max_hold": 10,
+        "stop_loss": 2
+      },
+      "bear_chop": {
+        "no_progress": 2,
+        "max_hold": 1
+      },
+      "high_vol_chaos": {
+        "stop_loss": 2,
+        "take_profit": 1
+      }
+    },
+    "mfe_summary": {
+      "bear_chop": {
+        "n": 3,
+        "p50": 0.2752417958248298,
+        "p75": 6.31682914438671,
+        "p90": 6.31682914438671,
+        "max": 6.31682914438671
+      },
+      "bear_trend": {
+        "n": 12,
+        "p50": 5.122208743027091,
+        "p75": 8.899063087655538,
+        "p90": 9.010553986024263,
+        "max": 9.185299142721401
+      },
+      "high_vol_chaos": {
+        "n": 3,
+        "p50": 0.0,
+        "p75": 7.204211457409645,
+        "p90": 7.204211457409645,
+        "max": 7.204211457409645
+      },
+      "low_vol_ranging": {
+        "n": 22,
+        "p50": 8.796085603004187,
+        "p75": 12.066492417502337,
+        "p90": 12.66457039131896,
+        "max": 13.010577387507452
+      }
+    }
+  },
+  "phase_b_tp_tuned": {
+    "file": "phase_viability_phase_b_tp_tuned_60d.json",
+    "pnl": 72.64730000000054,
+    "pnl_pct": 0.7264730000000055,
+    "trades": 62,
+    "win_rate": 59.67741935483871,
+    "max_dd_pct": 0.3594568919276991,
+    "tp_hit": 34,
+    "tp_rate_pct": 54.8,
+    "sl_hit": 13,
+    "max_hold": 12,
+    "trailing": 0,
+    "by_regime_exit": {
+      "low_vol_ranging": {
+        "stop_loss": 10,
+        "take_profit": 18,
+        "max_hold": 7
+      },
+      "bear_chop": {
+        "no_progress": 3,
+        "take_profit": 2,
+        "max_hold": 2
+      },
+      "bear_trend": {
+        "take_profit": 12,
+        "max_hold": 3,
+        "stop_loss": 2
+      },
+      "high_vol_chaos": {
+        "stop_loss": 1,
+        "take_profit": 2
+      }
+    },
+    "mfe_summary": {
+      "bear_chop": {
+        "n": 7,
+        "p50": 0.8301663547916313,
+        "p75": 5.292770971524309,
+        "p90": 5.408954917034996,
+        "max": 5.408954917034996
+      },
+      "bear_trend": {
+        "n": 17,
+        "p50": 5.067022077110465,
+        "p75": 5.216244038632968,
+        "p90": 5.5832633519819,
+        "max": 7.787661016399751
+      },
+      "high_vol_chaos": {
+        "n": 3,
+        "p50": 6.028587597577674,
+        "p75": 6.187947274821155,
+        "p90": 6.187947274821155,
+        "max": 6.187947274821155
+      },
+      "low_vol_ranging": {
+        "n": 35,
+        "p50": 5.064291244392601,
+        "p75": 5.439244231327859,
+        "p90": 5.793186962215347,
+        "max": 10.465556520130386
+      }
+    }
+  },
+  "phase_c_layered": {
+    "file": "phase_viability_phase_c_layered_60d.json",
+    "pnl": 72.64730000000054,
+    "pnl_pct": 0.7264730000000055,
+    "trades": 62,
+    "win_rate": 59.67741935483871,
+    "max_dd_pct": 0.3594568919276991,
+    "tp_hit": 34,
+    "tp_rate_pct": 54.8,
+    "sl_hit": 13,
+    "max_hold": 12,
+    "trailing": 0,
+    "by_regime_exit": {
+      "low_vol_ranging": {
+        "stop_loss": 10,
+        "take_profit": 18,
+        "max_hold": 7
+      },
+      "bear_chop": {
+        "no_progress": 3,
+        "take_profit": 2,
+        "max_hold": 2
+      },
+      "bear_trend": {
+        "take_profit": 12,
+        "max_hold": 3,
+        "stop_loss": 2
+      },
+      "high_vol_chaos": {
+        "stop_loss": 1,
+        "take_profit": 2
+      }
+    },
+    "mfe_summary": {
+      "bear_chop": {
+        "n": 7,
+        "p50": 0.8301663547916313,
+        "p75": 5.292770971524309,
+        "p90": 5.408954917034996,
+        "max": 5.408954917034996
+      },
+      "bear_trend": {
+        "n": 17,
+        "p50": 5.067022077110465,
+        "p75": 5.216244038632968,
+        "p90": 5.5832633519819,
+        "max": 7.787661016399751
+      },
+      "high_vol_chaos": {
+        "n": 3,
+        "p50": 6.028587597577674,
+        "p75": 6.187947274821155,
+        "p90": 6.187947274821155,
+        "max": 6.187947274821155
+      },
+      "low_vol_ranging": {
+        "n": 35,
+        "p50": 5.064291244392601,
+        "p75": 5.439244231327859,
+        "p90": 5.793186962215347,
+        "max": 10.465556520130386
+      }
+    }
+  },
+  "phase_d_mfe_rich": {
+    "file": "phase_viability_phase_d_mfe_rich_60d.json",
+    "pnl": 72.64730000000054,
+    "pnl_pct": 0.7264730000000055,
+    "trades": 62,
+    "win_rate": 59.67741935483871,
+    "max_dd_pct": 0.3594568919276991,
+    "tp_hit": 34,
+    "tp_rate_pct": 54.8,
+    "sl_hit": 13,
+    "max_hold": 12,
+    "trailing": 0,
+    "by_regime_exit": {
+      "low_vol_ranging": {
+        "stop_loss": 10,
+        "take_profit": 18,
+        "max_hold": 7
+      },
+      "bear_chop": {
+        "no_progress": 3,
+        "take_profit": 2,
+        "max_hold": 2
+      },
+      "bear_trend": {
+        "take_profit": 12,
+        "max_hold": 3,
+        "stop_loss": 2
+      },
+      "high_vol_chaos": {
+        "stop_loss": 1,
+        "take_profit": 2
+      }
+    },
+    "mfe_summary": {
+      "bear_chop": {
+        "n": 7,
+        "p50": 0.8301663547916313,
+        "p75": 5.292770971524309,
+        "p90": 5.408954917034996,
+        "max": 5.408954917034996
+      },
+      "bear_trend": {
+        "n": 17,
+        "p50": 5.067022077110465,
+        "p75": 5.216244038632968,
+        "p90": 5.5832633519819,
+        "max": 7.787661016399751
+      },
+      "high_vol_chaos": {
+        "n": 3,
+        "p50": 6.028587597577674,
+        "p75": 6.187947274821155,
+        "p90": 6.187947274821155,
+        "max": 6.187947274821155
+      },
+      "low_vol_ranging": {
+        "n": 35,
+        "p50": 5.064291244392601,
+        "p75": 5.439244231327859,
+        "p90": 5.793186962215347,
+        "max": 10.465556520130386
+      }
+    }
+  }
+}

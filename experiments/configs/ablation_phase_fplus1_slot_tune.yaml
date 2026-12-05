@@ -1,0 +1,263 @@
+# bc72h_progress + dynamic bear_chop scale-in ladder (champion soak — promoted 2026-07-06)
+# Phase F 2026-07-13: bear_trend cap 2 + low_vol_ranging bc4 TP (A+C verification PASS).
+# Extends to 4 BTC longs when stoch K <= 15, spacing >= 15m, and ATR% elevated.
+
+anti_martingale_lite:
+  enabled: false
+backtest_detailed_export: true
+backtest_interval: 15m
+timeframe: 15m
+micro_confirmation:
+  enabled: true
+  mode: filter_at_close
+  micro_interval: 1m
+  primary_bar_minutes: 15
+  intrabar_monitor: true
+  require_close_alignment: true
+  close_grace_seconds: 120
+  spread_bps_max: 20
+  veto_on_wide_spread: true
+  momentum_1m_bars: 3
+  veto_on_intrabar_fail: true
+  intrabar_health_veto_below: 0.35
+  intrabar_health_reduce_below: 0.55
+  counter_momentum_size_multiplier: 0.5
+  weak_intrabar_size_multiplier: 0.65
+  min_size_multiplier: 0.5
+  veto_reduce_when_stack_ge: 4
+balance: 10000
+enable_shadow_mode: false
+enable_rich_observability: true
+enable_live_hmm_regime: true
+live_hmm_refresh_bars: 1000
+enable_backtester_parity_mode: false
+enable_execution_helpers_parity: true
+harness_poll_regimes: [bear_chop, bear_trend]
+enable_funding_accrual: true
+max_hold_hours: 336
+regime_max_hold_hours:
+  default: 336
+research_bear_chop_sleeve:
+  enabled: false
+funding_regime_gate_max_rate: 0
+# Bear-only bc4_bt4 exit graft (2026-07-09 validation) — MFE 180d winner; fixes accidental 10% harness
+# fallback on new bear entries. Jul 8 revert was bundle (bc4+trail+sleeve); trail/sleeve stay off.
+# Bear bc4 graft + low_vol_ranging bc4 (fixes 10% code fallback on :28-class entries).
+# See experiments/tp_phase_viability/validation_20260709/ and phase_f_ac_verification.json
+exit_strategy:
+  min_stop_loss_pct: 0.01
+  min_take_profit_pct: 0.02
+  long:
+    bear_chop:
+      stop_loss_pct: 0.0700
+      take_profit_pct: 0.0400
+    bear_trend:
+      stop_loss_pct: 0.0500
+      take_profit_pct: 0.0400
+    low_vol_ranging:
+      stop_loss_pct: 0.0700
+      take_profit_pct: 0.0400
+  short:
+    bear_chop:
+      stop_loss_pct: 0.0700
+      take_profit_pct: 0.0400
+    bear_trend:
+      stop_loss_pct: 0.0500
+      take_profit_pct: 0.0400
+    low_vol_ranging:
+      stop_loss_pct: 0.0700
+      take_profit_pct: 0.0400
+trailing_stop:
+  enabled: false
+  use_regime_adjustments: true
+  freeze_at_entry_regime: true
+  activation_threshold_pct: 0.01
+  trail_distance_pct: 0.02
+  max_trail_distance_pct: 0.05
+  min_profit_pct: 0.02
+  regime_adjustments:
+    bear_chop:
+      enabled: false
+    bear_trend:
+      enabled: false
+    high_vol_chaos:
+      enabled: false
+    low_vol_ranging:
+      enabled: false
+    default:
+      enabled: false
+exit_on_opposite_signal: false
+fee_rate: 0.001
+initial_balance: 10000
+intelligence_layer:
+  enabled: false
+  dynamic_ensemble:
+    enabled: false
+k_period: 10
+d_period: 3
+long_period: 30
+short_period: 8
+macd_fast_period: 8
+macd_signal_period: 5
+macd_slow_period: 21
+market_data_interval: 60
+max_concurrent_positions: 8
+max_drawdown_pct: 20.0
+max_position_value_usdt: 5000.0
+max_total_exposure: 50000
+min_crossover_pct: 0.003
+mode: paper
+paper_soak_arm: champion_bc72h_progress_dynamic
+overbought_level: 60
+oversold_level: 40
+position_sizing:
+  max_risk_pct: 0.05
+  min_position_value_usdt: 20.0
+  min_risk_pct: 0.01
+regime_adaptive_params:
+  low_vol_ranging:
+    stochastic:
+      bad_regime_overbought_delta: -5
+      bad_regime_oversold_delta: 5
+      d_period: 3
+      k_period: 8
+      overbought_level: 70
+      oversold_level: 30
+regime_strategy_allocation:
+  default:
+    enabled_strategies: [stochastic]
+    max_exposure_multiplier: 1.0
+    weights:
+      stochastic: 1.0
+  low_vol_ranging:
+    enabled_strategies: [stochastic]
+    max_exposure_multiplier: 1.0
+    weights:
+      stochastic: 1.0
+  bear_chop:
+    enabled_strategies: [stochastic, rsi_mean_reversion]
+    max_exposure_multiplier: 1.0
+    weights:
+      stochastic: 0.65
+      rsi_mean_reversion: 0.35
+  bear_trend:
+    enabled_strategies: [stochastic]
+    max_exposure_multiplier: 1.0
+    weights:
+      stochastic: 1.0
+  high_vol_chaos:
+    enabled_strategies: [stochastic]
+    max_exposure_multiplier: 1.0
+    weights:
+      stochastic: 1.0
+regime_strategy_blacklist: {}
+retracement_min_swing_pct: 0.3
+risk_percentage: 1.0
+rsi_period: 8
+safety_rails:
+  enabled: true
+  max_dd_per_trade_pct: -0.2
+  cooldown_after_force_close_hours: 0
+  cooldown_after_ladder_hours: 0
+signal_cooldown_minutes: 0
+smc_filters:
+  enabled: false
+smc_confluence:
+  enabled: false
+stochastic_overbought_level: 75
+stochastic_oversold_level: 25
+strategy_signal_interval: 10
+use_mock_connector: true
+use_public_only: true
+use_regime_adaptation: true
+check_protective_stops_per_candle: true
+execute_exits_before_entry: true
+use_websocket: true
+watchlist: [BTC/USDT]
+signal_filtering:
+  confidence_thresholds:
+    bear_chop: 0.50
+    bear_trend: 0.25
+    high_vol_chaos: 0.18
+    low_vol_ranging: 0.50
+    low_ranging: 0.50
+    default: 0.20
+  cooldowns:
+    bear_chop: 10
+    bear_trend: 15
+    high_vol_chaos: 10
+    low_vol_ranging: 10
+    default: 5
+enable_regime_selector: true
+strategy_preset: stoch_rsi_ens
+exchange_type: binance
+enable_live_execution_model: true
+execution_dry_run: true
+use_mock_connector: false
+use_public_only: true
+use_testnet: true
+ohlcv_cache_ttl_seconds: 0
+ohlcv_fetch_timeout_seconds: 30
+allow_short_trading: false
+# Price/structure anti-chase (2026-07-11): block post-TP re-entry at highs + extended bear_trend longs.
+entry_anti_chase:
+  enabled: true
+  reentry_ceiling:
+    enabled: true
+    lookback_hours: 48
+    use_max_tp_in_lookback: true
+    min_below_last_tp_ratio: 0.995
+  extension_guard:
+    enabled: true
+    rolling_high_hours: 48
+    rolling_high_ratio: 0.98
+    rsi_min: 55
+    regimes: [bear_trend]
+grc_research:
+  enabled: true
+  structure_gate:
+    enabled: false
+  defensive_rotation:
+    mode: hybrid
+    rsi_min: 50
+    structure_trends: [bear_trend, ranging]
+live_entry_guards:
+  enabled: true
+  global:
+    max_same_side_symbol: 3
+    max_same_side_total: 5
+    block_same_side_when_stack_ge: 5
+    stale_rotation:
+      enabled: true
+      preserve_winner_return_pct: 0.003
+      exempt_losers: true
+    # Iterate — see docs/plans/SLOT_RELEASE.md (BNB fees: docs/plans/DEFERRED_BNB_SPOT_FEES.md)
+    # Slot release: close fee-positive idle legs to free cap when new entries block.
+    # technical_win auto = 2× round-trip fee (0.4% at spot regular 0.1%/leg).
+    slot_release:
+      enabled: true
+      fee_multiplier: 2.0
+      preserve_return_pct: 0.006
+      min_age_hours: 4
+      rotate_only_when_cap_blocked: true
+  regimes:
+    bear_chop:
+      max_open_in_regime: 3
+      max_same_side_in_regime: 2
+      count_opens_by_position_regime: true
+      require_ensemble_vote: true
+      same_side_cooldown_minutes: 10
+      block_same_side_when_stack_ge: 5
+      dynamic_scale_in:
+        enabled: true
+        extended_same_side_cap: 4
+        extended_open_cap: 4
+        extended_global_same_side_symbol: 4
+        max_stoch_k: 15
+        min_spacing_minutes: 15
+        min_atr_pct: 0.003
+        count_opens_by_position_regime: true
+    bear_trend:
+      max_open_in_regime: 2
+      max_same_side_in_regime: 2
+      count_opens_by_position_regime: true

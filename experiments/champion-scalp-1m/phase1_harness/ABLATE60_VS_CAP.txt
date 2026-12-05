@@ -1,0 +1,69 @@
+file | n | net_pnl | fees_paid | pct_be_clear | pct_tech_win | winner_extension_p50 | giveback_pct_mean | mfe_capture_ratio_mean | mean_hold_h | fee_drag_ratio
+--- | --- | --- | --- | --- | --- | --- | --- | --- | --- | ---
+micro_60d_15m_capacity_v2.json | 98 | 125.57 | 22.39 | 40.8 | 40.8 | 8.227 | 4.678 | 0.382 | 209.2 | 0.1622
+ablate60_cw_soft005.json | 810 | -153.2 | 0.0 | 24.6 | 18.4 | 1.103 | 1.333 | 0.103 | 18.12 | None
+ablate60_cw_soft006.json | 738 | -110.14 | 0.0 | 28.0 | 21.3 | 1.309 | 1.506 | 0.116 | 22.1 | None
+
+## micro_60d_15m_capacity_v2.json
+  n: 98
+  net_pnl: 125.57
+  gross_pnl: 138.08
+  fees_paid: 22.39
+  mean_net: 1.2814
+  fee_drag_ratio: 0.1622
+  pct_be_clear: 40.8
+  pct_tech_win: 40.8
+  winner_extension_p50: 8.227
+  winner_extension_p90: 10.0
+  giveback_pct_mean: 4.678
+  mfe_capture_ratio_mean: 0.382
+  mean_hold_h: 209.2
+  median_hold_h: 164.12
+  exit_reasons: [('stop_loss', 51), ('take_profit', 29), ('max_hold', 18)]
+  pct_protect_activated: 0.0
+  pct_exit_overlay_1m: 0.0
+  exits_protect_1m: 0
+  exits_trailing_stop: 0
+
+## ablate60_cw_soft005.json
+  n: 810
+  net_pnl: -153.2
+  gross_pnl: -150.76
+  fees_paid: 0.0
+  mean_net: -0.1891
+  fee_drag_ratio: None
+  pct_be_clear: 24.6
+  pct_tech_win: 18.4
+  winner_extension_p50: 1.103
+  winner_extension_p90: 4.438
+  giveback_pct_mean: 1.333
+  mfe_capture_ratio_mean: 0.103
+  mean_hold_h: 18.12
+  median_hold_h: 6.24
+  exit_reasons: [('stop_loss', 512), ('trailing_stop', 295), ('max_hold', 3)]
+  pct_protect_activated: 89.4
+  pct_exit_overlay_1m: 84.7
+  exits_protect_1m: 0
+  exits_trailing_stop: 295
+
+## ablate60_cw_soft006.json
+  n: 738
+  net_pnl: -110.14
+  gross_pnl: -108.11
+  fees_paid: 0.0
+  mean_net: -0.1492
+  fee_drag_ratio: None
+  pct_be_clear: 28.0
+  pct_tech_win: 21.3
+  winner_extension_p50: 1.309
+  winner_extension_p90: 5.0
+  giveback_pct_mean: 1.506
+  mfe_capture_ratio_mean: 0.116
+  mean_hold_h: 22.1
+  median_hold_h: 7.5
+  exit_reasons: [('stop_loss', 446), ('trailing_stop', 283), ('max_hold', 9)]
+  pct_protect_activated: 88.6
+  pct_exit_overlay_1m: 84.4
+  exits_protect_1m: 0
+  exits_trailing_stop: 283
+

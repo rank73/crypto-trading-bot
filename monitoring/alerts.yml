@@ -1,0 +1,88 @@
+groups:
+  - name: paper_soak
+    rules:
+      - alert: ChampionExporterDown
+        expr: up{job="champion_soak"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Champion Prometheus exporter unreachable"
+          description: "Scrape target host.docker.internal:9101 has been down for 2m."
+
+      - alert: ChampionStatusStale
+        expr: champion_status_age_seconds{arm="champion_bc72h_progress"} > 180
+          or champion_status_age_seconds{arm="champion_bc72h_progress_dynamic"} > 180
+          or champion_status_age_seconds{arm="champion"} > 180
+          or champion_status_age_seconds > 180
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Champion status snapshot stale"
+          description: "champion_status.json age exceeds 180s for arm={{ $labels.arm }}."
+
+      - alert: ChampionKillSwitchActive
+        expr: champion_kill_switch_active > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Kill switch active"
+          description: "Kill switch is active for arm={{ $labels.arm }}."
+
+      - alert: ChampionEquityDrift
+        expr: abs(champion_equity_drift_usd{arm!~"sacred.*"}) > 25
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Equity drift exceeds threshold"
+          description: "Equity drift is {{ $value }} USD for arm={{ $labels.arm }}."
+
+      - alert: ChampionLoopErrors
+        expr: increase(champion_loop_errors[15m]) > 0
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Champion loop errors detected"
+          description: "Loop errors increased in the last 15m for arm={{ $labels.arm }}."
+
+  - name: rthi_witness
+    rules:
+      - alert: RthiExporterDown
+        expr: up{job="rthi_witness"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "RTHI witness exporter unreachable"
+          description: "Scrape target host.docker.internal:9102 has been down for 2m."
+
+      - alert: RthiWitnessStatusStale
+        expr: rthi_witness_status_age_seconds > 180
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "RTHI witness status stale"
+          description: "rthi_witness_status.json age exceeds 180s for arm={{ $labels.arm }}."
+
+      - alert: RthiWitnessEntryViolation
+        expr: rthi_witness_entries_opened > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Witness soak opened paper entries"
+          description: "entries_opened={{ $value }} for arm={{ $labels.arm }} — observe-only violation."
+
+      - alert: RthiParityDriftHigh
+        expr: champion_rthi_parity_drift_pct > 1
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "RTHI live↔replay stoch drift high"
+          description: "{{ $labels.field }} drift {{ $value }}% exceeds 1% for arm={{ $labels.arm }}."

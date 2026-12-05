@@ -1,0 +1,412 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": { "type": "grafana", "uid": "-- Grafana --" },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      },
+      {
+        "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "grc-api" },
+        "enable": true,
+        "hide": false,
+        "iconColor": "rgba(96, 180, 255, 1)",
+        "name": "GRC Soak Events",
+        "target": {
+          "columns": [
+            { "selector": "time", "text": "time", "type": "timestamp" },
+            { "selector": "title", "text": "title", "type": "string" },
+            { "selector": "text", "text": "text", "type": "string" },
+            { "selector": "tags", "text": "tags", "type": "string" }
+          ],
+          "format": "table",
+          "parser": "backend",
+          "refId": "anno",
+          "source": "url",
+          "type": "json",
+          "url": "http://host.docker.internal:9104/api/annotations?from=${__from}&to=${__to}",
+          "url_options": { "method": "GET" }
+        }
+      }
+    ]
+  },
+  "editable": true,
+  "graphTooltip": 1,
+  "links": [
+    {
+      "title": "Champion Paper Soak",
+      "type": "link",
+      "url": "/d/paper-soak-overview/paper-soak-overview",
+      "icon": "external link"
+    }
+  ],
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
+      "id": 200,
+      "title": "GRC Overview",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "fieldConfig": { "defaults": { "unit": "currencyUSD" }, "overrides": [] },
+      "gridPos": { "h": 7, "w": 6, "x": 0, "y": 1 },
+      "id": 1,
+      "options": { "colorMode": "value", "graphMode": "area", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "targets": [
+        { "expr": "champion_equity{job=\"grc_bear_spot\"}", "legendFormat": "GRC equity", "refId": "A" }
+      ],
+      "title": "GRC Equity",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "fieldConfig": { "defaults": { "unit": "currencyUSD" }, "overrides": [] },
+      "gridPos": { "h": 7, "w": 6, "x": 6, "y": 1 },
+      "id": 2,
+      "options": { "colorMode": "value", "graphMode": "area", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "targets": [
+        { "expr": "champion_unrealized_pnl{job=\"grc_bear_spot\"}", "legendFormat": "unrealized", "refId": "A" },
+        { "expr": "champion_realized_pnl{job=\"grc_bear_spot\"}", "legendFormat": "realized", "refId": "B" }
+      ],
+      "title": "GRC PnL",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "blue", "value": null },
+              { "color": "green", "value": 48 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 7, "w": 6, "x": 12, "y": 1 },
+      "id": 3,
+      "options": { "orientation": "horizontal", "reduceOptions": { "calcs": ["lastNotNull"] }, "showThresholdLabels": true },
+      "targets": [
+        { "expr": "grc_soak_elapsed_hours{job=\"grc_bear_spot\"} / 48 * 100", "legendFormat": "48h burn-in", "refId": "A" }
+      ],
+      "title": "48h Burn-in Progress",
+      "type": "gauge"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "green", "value": 1 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 7, "w": 6, "x": 18, "y": 1 },
+      "id": 4,
+      "options": { "colorMode": "background", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "targets": [
+        { "expr": "champion_process_up{job=\"grc_bear_spot\"}", "legendFormat": "process", "refId": "A" },
+        { "expr": "up{job=\"grc_bear_spot\"}", "legendFormat": "exporter", "refId": "B" }
+      ],
+      "title": "GRC Process / Exporter Up",
+      "type": "stat"
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 8 },
+      "id": 201,
+      "title": "GRC vs Champion",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "fieldConfig": { "defaults": { "unit": "currencyUSD" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 9 },
+      "id": 5,
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" } },
+      "targets": [
+        { "expr": "champion_equity{job=\"grc_bear_spot\"}", "legendFormat": "GRC", "refId": "A" },
+        { "expr": "champion_equity{job=\"champion_soak\",arm=\"champion\"}", "legendFormat": "Champion", "refId": "B" }
+      ],
+      "title": "Equity — GRC vs Champion",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 9 },
+      "id": 6,
+      "options": { "legend": { "displayMode": "table", "placement": "bottom" } },
+      "targets": [
+        { "expr": "champion_signals_unique_15m{job=\"grc_bear_spot\"}", "legendFormat": "GRC signals", "refId": "A" },
+        { "expr": "champion_signals_unique_15m{job=\"champion_soak\",arm=\"champion\"}", "legendFormat": "Champ signals", "refId": "B" },
+        { "expr": "champion_entries_opened{job=\"grc_bear_spot\"}", "legendFormat": "GRC entries", "refId": "C" },
+        { "expr": "champion_entries_opened{job=\"champion_soak\",arm=\"champion\"}", "legendFormat": "Champ entries", "refId": "D" },
+        { "expr": "champion_rejections_other{job=\"grc_bear_spot\"}", "legendFormat": "GRC filter rejects", "refId": "E" }
+      ],
+      "title": "Signal Funnel — GRC vs Champion",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 17 },
+      "id": 202,
+      "title": "Structure Gate (Live)",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "max": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "green", "value": 1 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 6, "w": 4, "x": 0, "y": 18 },
+      "id": 7,
+      "options": { "colorMode": "background", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "targets": [
+        { "expr": "grc_structure_ready{job=\"grc_bear_spot\"}", "legendFormat": "ready", "refId": "A" }
+      ],
+      "title": "Structure Ready",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "max": 1,
+          "mappings": [
+            { "options": { "0": { "color": "red", "text": "NO" }, "1": { "color": "green", "text": "YES" } }, "type": "value" }
+          ]
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 6, "w": 4, "x": 4, "y": 18 },
+      "id": 8,
+      "options": { "colorMode": "background", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "targets": [
+        { "expr": "grc_structure_in_support_zone{job=\"grc_bear_spot\"}", "legendFormat": "in support", "refId": "A" }
+      ],
+      "title": "In Support Zone",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "max": 1,
+          "mappings": [
+            { "options": { "0": { "color": "green", "text": "NO" }, "1": { "color": "red", "text": "YES" } }, "type": "value" }
+          ]
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 6, "w": 4, "x": 8, "y": 18 },
+      "id": 9,
+      "options": { "colorMode": "background", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "targets": [
+        { "expr": "grc_structure_in_resistance_zone{job=\"grc_bear_spot\"}", "legendFormat": "in resistance", "refId": "A" }
+      ],
+      "title": "In Resistance Zone",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "fieldConfig": { "defaults": { "unit": "none", "decimals": 1 }, "overrides": [] },
+      "gridPos": { "h": 6, "w": 4, "x": 12, "y": 18 },
+      "id": 10,
+      "options": { "colorMode": "value", "graphMode": "area", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "targets": [
+        { "expr": "grc_structure_rsi_14{job=\"grc_bear_spot\"}", "legendFormat": "RSI", "refId": "A" }
+      ],
+      "title": "RSI (15m)",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "fieldConfig": { "defaults": { "unit": "currencyUSD" }, "overrides": [] },
+      "gridPos": { "h": 6, "w": 4, "x": 16, "y": 18 },
+      "id": 11,
+      "options": { "colorMode": "value", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "targets": [
+        { "expr": "grc_structure_close{job=\"grc_bear_spot\"}", "legendFormat": "close", "refId": "A" }
+      ],
+      "title": "Structure Close",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "gridPos": { "h": 6, "w": 4, "x": 20, "y": 18 },
+      "id": 12,
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" } },
+      "targets": [
+        { "expr": "grc_structure_trend_active{job=\"grc_bear_spot\"} == 1", "legendFormat": "{{structure_trend}}", "refId": "A" }
+      ],
+      "title": "Structure Trend",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 24 },
+      "id": 203,
+      "title": "Positions & Health",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "fieldConfig": { "defaults": { "unit": "percentunit", "decimals": 4 }, "overrides": [] },
+      "gridPos": { "h": 7, "w": 8, "x": 0, "y": 25 },
+      "id": 13,
+      "targets": [
+        { "expr": "champion_drawdown_pct{job=\"grc_bear_spot\"} / 100", "legendFormat": "drawdown", "refId": "A" }
+      ],
+      "title": "Drawdown",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "gridPos": { "h": 7, "w": 8, "x": 8, "y": 25 },
+      "id": 14,
+      "targets": [
+        { "expr": "champion_open_positions{job=\"grc_bear_spot\"}", "legendFormat": "open", "refId": "A" },
+        { "expr": "champion_max_open_position_age_hours{job=\"grc_bear_spot\"}", "legendFormat": "max age h", "refId": "B" },
+        { "expr": "champion_exits_triggered{job=\"grc_bear_spot\"}", "legendFormat": "exits", "refId": "C" }
+      ],
+      "title": "Positions & Exits",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "gridPos": { "h": 7, "w": 8, "x": 16, "y": 25 },
+      "id": 15,
+      "targets": [
+        { "expr": "champion_loop_errors{job=\"grc_bear_spot\"}", "legendFormat": "loop", "refId": "A" },
+        { "expr": "champion_connector_errors{job=\"grc_bear_spot\"}", "legendFormat": "connector", "refId": "B" },
+        { "expr": "champion_status_age_seconds{job=\"grc_bear_spot\"}", "legendFormat": "status age s", "refId": "C" }
+      ],
+      "title": "Health",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "fieldConfig": { "defaults": { "unit": "currencyUSD" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 32 },
+      "id": 16,
+      "targets": [
+        { "expr": "champion_position_unrealized_pnl{job=\"grc_bear_spot\"}", "legendFormat": "{{position_id}}", "refId": "A" }
+      ],
+      "title": "Per-Position Unrealized PnL",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 32 },
+      "id": 17,
+      "targets": [
+        { "expr": "champion_rejections_risk{job=\"grc_bear_spot\"}", "legendFormat": "risk", "refId": "A" },
+        { "expr": "champion_rejections_low_confidence{job=\"grc_bear_spot\"}", "legendFormat": "low_conf", "refId": "B" },
+        { "expr": "champion_rejections_duplicate_side{job=\"grc_bear_spot\"}", "legendFormat": "dup_side", "refId": "C" },
+        { "expr": "champion_rejections_other{job=\"grc_bear_spot\"}", "legendFormat": "grc/other", "refId": "D" }
+      ],
+      "title": "Rejections Breakdown",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 40 },
+      "id": 204,
+      "title": "Open Book & Closed Trades",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "grc-api" },
+      "fieldConfig": {
+        "defaults": { "custom": { "align": "auto", "displayMode": "auto" } },
+        "overrides": [
+          { "matcher": { "id": "byRegexp", "options": "/entry_price|mark_price|stop_loss|take_profit|notional|unrealized_pnl/" }, "properties": [{ "id": "unit", "value": "currencyUSD" }] }
+        ]
+      },
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 41 },
+      "id": 20,
+      "options": { "showHeader": true, "cellHeight": "sm" },
+      "targets": [
+        {
+          "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "grc-api" },
+          "format": "table",
+          "parser": "backend",
+          "refId": "A",
+          "source": "url",
+          "type": "json",
+          "url": "http://host.docker.internal:9104/api/open_book",
+          "url_options": { "method": "GET" }
+        }
+      ],
+      "title": "GRC Open Positions",
+      "type": "table"
+    },
+    {
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "grc-api" },
+      "fieldConfig": {
+        "defaults": { "custom": { "align": "auto", "displayMode": "auto" } },
+        "overrides": [
+          { "matcher": { "id": "byRegexp", "options": "/entry_price|exit_price|pnl|gross_pnl/" }, "properties": [{ "id": "unit", "value": "currencyUSD" }] }
+        ]
+      },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 51 },
+      "id": 21,
+      "options": { "showHeader": true, "cellHeight": "sm" },
+      "targets": [
+        {
+          "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "grc-api" },
+          "format": "table",
+          "parser": "backend",
+          "refId": "A",
+          "source": "url",
+          "type": "json",
+          "url": "http://host.docker.internal:9104/api/closed_trades?limit=100",
+          "url_options": { "method": "GET" }
+        }
+      ],
+      "title": "GRC Closed Trade History",
+      "type": "table"
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "tags": ["paper-soak", "grc", "grc-bear-spot"],
+  "time": { "from": "now-24h", "to": "now" },
+  "timezone": "browser",
+  "title": "GRC Bear Spot Overview",
+  "uid": "grc-bear-spot-overview",
+  "version": 1
+}

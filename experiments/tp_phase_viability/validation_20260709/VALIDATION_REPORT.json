@@ -1,0 +1,46 @@
+{
+  "date": "2026-07-09",
+  "question": "Validate re-grafting bc4_bt4 (4% bear TP) into champion soak vs current 10% harness fallback",
+  "configs": {
+    "current": "experiments/tp_phase_viability/validation_20260709/val_current_10pct_fallback.yaml",
+    "bc4_bt4": "experiments/tp_phase_viability/validation_20260709/val_bc4_bt4_graft.yaml"
+  },
+  "artifacts": {
+    "current_180d": "tests/logs/val_current_180d.json",
+    "bc4_180d": "tests/logs/val_bc4_bt4_180d.json",
+    "current_60d": "tests/logs/val_current_60d_v2.json",
+    "bc4_60d": "tests/logs/val_bc4_bt4_60d_v2.json",
+    "archived_mfe_bc4": "experiments/tp_phase_viability/mfe_grid_bc4_bt4_180d.json"
+  },
+  "verdict_summary": {
+    "mfe_attainability": "PASS — bc4 TP aligns with bear MFE p90 (~4.4%); 10% bear TP rarely realized on 60d (0 bear TP hits)",
+    "bear_tp_capture": "PASS — bc4 produces 3-4x more bear take_profit exits on 180d (48 vs 13)",
+    "net_pnl_current_soak_stack": "FAIL — on post-Jul8 soak (trail off, sleeve off), bc4 underperforms 10% fallback: 180d -2.8 vs +55.0; 60d -32.3 vs +206.2",
+    "bear_regime_pnl_180d": "FAIL for bc4 — bear_trend+bear_chop combined +30.9 (current) vs -17.7 (bc4)",
+    "historical_mfe_campaign": "PASS — archived bc4_bt4 grid winner +29.37 / 255t (Jul 7 codebase state)"
+  },
+  "results_180d": {
+    "current_10pct": {"trades": 189, "pnl": 54.96, "bear_tp_exits": 13, "bear_mfe_p90": 11.03},
+    "bc4_graft": {"trades": 236, "pnl": -2.8, "bear_tp_exits": 48, "bear_mfe_p90": 4.52},
+    "archived_mfe_bc4": {"trades": 255, "pnl": 29.37, "tp_exits": 103}
+  },
+  "results_60d": {
+    "current_10pct": {"trades": 51, "pnl": 206.17, "bear_tp_exits": 0},
+    "bc4_graft": {"trades": 67, "pnl": -32.3, "bear_tp_exits": 9}
+  },
+  "recommendation": "Re-graft bc4_bt4 to fix live geometry/deployment gap (new entries should not use accidental 10% fallback). PnL superiority on the current soak stack is NOT reproduced in fresh 60d/180d harness — investigate bear_chop 4% TP fee economics and stack drift vs Jul 7 MFE run before treating as PnL promotion. Keep trail off and sleeve off.",
+  "deployment": {
+    "date": "2026-07-09",
+    "action": "bear_only_bc4_exit_strategy_grafted",
+    "config": "experiments/configs/paper_stoch_minimal_v1_bc72h_progress_soak_dynamic_guards.yaml",
+    "bear_cells": {
+      "bear_trend": "5% SL / 4% TP",
+      "bear_chop": "7% SL / 4% TP"
+    },
+    "trail": false,
+    "sleeve": false,
+    "champion_soak_restarted": true,
+    "new_pid": 3422823,
+    "existing_positions_frozen": "BTC/USDT:14-18 keep entry-time TP; only new entries get 4% bear TP"
+  }
+}

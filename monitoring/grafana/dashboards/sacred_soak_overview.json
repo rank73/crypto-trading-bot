@@ -1,0 +1,845 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [
+    {
+      "title": "Paper Soak Overview (Champion)",
+      "type": "link",
+      "url": "/d/paper-soak-overview/paper-soak-overview"
+    }
+  ],
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 100,
+      "title": "Sacred Volume Baseline (max_volume.yaml)",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 0,
+        "y": 1
+      },
+      "id": 1,
+      "title": "Equity",
+      "type": "stat",
+      "targets": [
+        {
+          "expr": "champion_equity{arm=\"sacred\"}",
+          "legendFormat": "equity",
+          "refId": "A",
+          "editorMode": "code",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 8,
+        "y": 1
+      },
+      "id": 2,
+      "title": "Drawdown",
+      "type": "stat",
+      "targets": [
+        {
+          "expr": "champion_drawdown_pct{arm=\"sacred\"} / 100",
+          "legendFormat": "dd",
+          "refId": "A",
+          "editorMode": "code",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 4
+        },
+        "overrides": []
+      }
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 4,
+        "x": 16,
+        "y": 1
+      },
+      "id": 3,
+      "title": "Realized PnL",
+      "type": "stat",
+      "targets": [
+        {
+          "expr": "champion_realized_pnl{arm=\"sacred\"}",
+          "legendFormat": "realized",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "editorMode": "code"
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD"
+        }
+      }
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 4,
+        "x": 20,
+        "y": 1
+      },
+      "id": 4,
+      "title": "Unrealized (open)",
+      "type": "stat",
+      "targets": [
+        {
+          "expr": "sum(champion_position_unrealized_pnl{arm=\"sacred\"})",
+          "legendFormat": "uPnL",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "editorMode": "code"
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD"
+        }
+      }
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 0,
+        "y": 8
+      },
+      "id": 5,
+      "title": "Equity Drift",
+      "type": "stat",
+      "targets": [
+        {
+          "expr": "champion_equity_drift_usd{arm=\"sacred\"}",
+          "legendFormat": "drift",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "editorMode": "code"
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD"
+        }
+      }
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 6,
+        "y": 8
+      },
+      "id": 6,
+      "title": "Ledger Drift",
+      "type": "stat",
+      "targets": [
+        {
+          "expr": "champion_ledger_status_drift{arm=\"sacred\"}",
+          "legendFormat": "drift",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "editorMode": "code"
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 12,
+        "y": 8
+      },
+      "id": 7,
+      "title": "Kill Switch",
+      "type": "stat",
+      "targets": [
+        {
+          "expr": "champion_kill_switch_active{arm=\"sacred\"}",
+          "legendFormat": "ks",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "editorMode": "code"
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 18,
+        "y": 8
+      },
+      "id": 8,
+      "title": "Status Age (s)",
+      "type": "stat",
+      "targets": [
+        {
+          "expr": "champion_status_age_seconds{arm=\"sacred\"}",
+          "legendFormat": "age",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "editorMode": "code"
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 12
+      },
+      "id": 101,
+      "title": "Volume Funnel",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 13
+      },
+      "id": 10,
+      "title": "Signal Volume",
+      "type": "timeseries",
+      "targets": [
+        {
+          "expr": "last_over_time(champion_signals_in{arm=\"sacred\"}[1h])",
+          "legendFormat": "signals_in",
+          "refId": "A",
+          "editorMode": "code"
+        },
+        {
+          "expr": "last_over_time(champion_entries_opened{arm=\"sacred\"}[1h])",
+          "legendFormat": "entries_opened",
+          "refId": "B",
+          "editorMode": "code"
+        },
+        {
+          "expr": "last_over_time(champion_exits_triggered{arm=\"sacred\"}[1h])",
+          "legendFormat": "exits",
+          "refId": "C",
+          "editorMode": "code"
+        },
+        {
+          "expr": "last_over_time(champion_rejections_total{arm=\"sacred\"}[1h])",
+          "legendFormat": "rejections",
+          "refId": "D",
+          "editorMode": "code"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 13
+      },
+      "id": 11,
+      "title": "Rejection Mix",
+      "type": "timeseries",
+      "targets": [
+        {
+          "expr": "last_over_time(champion_rejections_duplicate_side{arm=\"sacred\"}[1h])",
+          "legendFormat": "duplicate_side",
+          "refId": "A",
+          "editorMode": "code"
+        },
+        {
+          "expr": "last_over_time(champion_rejections_by_reason{arm=\"sacred\"}[1h])",
+          "legendFormat": "by_reason",
+          "refId": "B",
+          "editorMode": "code"
+        },
+        {
+          "expr": "last_over_time((champion_rejection_rate_pct{arm=\"sacred\"} or (100 * champion_rejections_total{arm=\"sacred\"} / clamp_min(champion_entries_attempted{arm=\"sacred\"}, 1)))[1h])",
+          "legendFormat": "reject_rate_%",
+          "refId": "C",
+          "editorMode": "code"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 21
+      },
+      "id": 102,
+      "title": "Positions",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 0,
+        "y": 22
+      },
+      "id": 20,
+      "title": "Open Book",
+      "type": "timeseries",
+      "targets": [
+        {
+          "expr": "last_over_time(champion_open_positions{arm=\"sacred\"}[1h])",
+          "legendFormat": "open",
+          "refId": "A",
+          "editorMode": "code"
+        },
+        {
+          "expr": "last_over_time(champion_max_open_position_age_hours{arm=\"sacred\"}[1h])",
+          "legendFormat": "max_age_h",
+          "refId": "B",
+          "editorMode": "code"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 8,
+        "y": 22
+      },
+      "id": 21,
+      "title": "Open by Regime",
+      "type": "stat",
+      "targets": [
+        {
+          "expr": "champion_open_positions_by_regime{arm=\"sacred\", regime=\"medium_ranging\"}",
+          "legendFormat": "medium_ranging",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "editorMode": "code"
+        },
+        {
+          "expr": "champion_open_positions_by_regime{arm=\"sacred\", regime=\"high_ranging\"}",
+          "legendFormat": "high_ranging",
+          "refId": "B",
+          "instant": true,
+          "range": false,
+          "editorMode": "code"
+        },
+        {
+          "expr": "champion_open_positions_by_regime{arm=\"sacred\", regime=\"unknown\"}",
+          "legendFormat": "unknown",
+          "refId": "C",
+          "instant": true,
+          "range": false,
+          "editorMode": "code"
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 16,
+        "y": 22
+      },
+      "id": 22,
+      "title": "Connector / Loop Errors",
+      "type": "timeseries",
+      "targets": [
+        {
+          "expr": "last_over_time(champion_connector_errors{arm=\"sacred\"}[1h])",
+          "legendFormat": "connector",
+          "refId": "A",
+          "editorMode": "code"
+        },
+        {
+          "expr": "last_over_time(champion_loop_errors{arm=\"sacred\"}[1h])",
+          "legendFormat": "loop",
+          "refId": "B",
+          "editorMode": "code"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 29
+      },
+      "id": 103,
+      "title": "PnL & Exit Mix",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 30
+      },
+      "id": 30,
+      "title": "Realized PnL by Regime",
+      "type": "timeseries",
+      "targets": [
+        {
+          "expr": "last_over_time(champion_regime_realized_pnl{arm=\"sacred\"}[1h])",
+          "legendFormat": "{{regime}}",
+          "refId": "A",
+          "editorMode": "code"
+        },
+        {
+          "expr": "last_over_time(champion_trades_realized_pnl_by_regime{arm=\"sacred\"}[1h])",
+          "legendFormat": "ledger {{regime}}",
+          "refId": "B",
+          "editorMode": "code"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 30
+      },
+      "id": 31,
+      "title": "Exit Mix (ledger)",
+      "type": "piechart",
+      "targets": [
+        {
+          "expr": "sum by (exit_reason) (champion_trades_closed_total{arm=\"sacred\"})",
+          "legendFormat": "{{exit_reason}}",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "editorMode": "code"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right"
+        }
+      }
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 38
+      },
+      "id": 104,
+      "title": "Ledger Tables",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "soak-api"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 0,
+        "y": 39
+      },
+      "id": 40,
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "targets": [
+        {
+          "columns": [
+            {
+              "selector": "position_id",
+              "text": "Position",
+              "type": "string"
+            },
+            {
+              "selector": "symbol",
+              "text": "Symbol",
+              "type": "string"
+            },
+            {
+              "selector": "side",
+              "text": "Side",
+              "type": "string"
+            },
+            {
+              "selector": "regime",
+              "text": "Regime",
+              "type": "string"
+            },
+            {
+              "selector": "entry_price",
+              "text": "Entry",
+              "type": "number"
+            },
+            {
+              "selector": "mark_price",
+              "text": "Mark",
+              "type": "number"
+            },
+            {
+              "selector": "unrealized_pnl",
+              "text": "uPnL",
+              "type": "number"
+            },
+            {
+              "selector": "age_hours",
+              "text": "Age h",
+              "type": "number"
+            }
+          ],
+          "format": "table",
+          "parser": "backend",
+          "refId": "A",
+          "source": "url",
+          "type": "json",
+          "url": "http://host.docker.internal:9101/api/open_book?arm=sacred",
+          "url_options": {
+            "method": "GET"
+          },
+          "root_selector": "$"
+        }
+      ],
+      "title": "Open Positions",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "soak-api"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 12,
+        "y": 39
+      },
+      "id": 41,
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "targets": [
+        {
+          "columns": [
+            {
+              "selector": "position_id",
+              "text": "Position",
+              "type": "string"
+            },
+            {
+              "selector": "exit_reason",
+              "text": "Exit",
+              "type": "string"
+            },
+            {
+              "selector": "regime",
+              "text": "Regime",
+              "type": "string"
+            },
+            {
+              "selector": "pnl",
+              "text": "PnL",
+              "type": "number"
+            },
+            {
+              "selector": "return_pct",
+              "text": "Return %",
+              "type": "number"
+            },
+            {
+              "selector": "hold_hours",
+              "text": "Hold h",
+              "type": "number"
+            }
+          ],
+          "format": "table",
+          "parser": "backend",
+          "refId": "A",
+          "source": "url",
+          "type": "json",
+          "url": "http://host.docker.internal:9101/api/closed_trades?arm=sacred&limit=100",
+          "url_options": {
+            "method": "GET"
+          },
+          "root_selector": "$"
+        }
+      ],
+      "title": "Closed Trades",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Dashboard --"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 24,
+        "x": 0,
+        "y": 49
+      },
+      "id": 50,
+      "options": {
+        "content": "**Sacred** = parallel `max_volume.yaml` volume baseline (legacy path, no regime selector). Expect very high `duplicate_side` rejections \u2014 that is normal. Compare equity/PnL vs champion soak on linked dashboard.",
+        "mode": "markdown"
+      },
+      "title": "Notes",
+      "type": "text"
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "tags": [
+    "sacred",
+    "paper-soak",
+    "max_volume"
+  ],
+  "templating": {
+    "list": []
+  },
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "timezone": "browser",
+  "title": "Sacred Soak Overview",
+  "uid": "sacred-soak-overview",
+  "version": 3
+}

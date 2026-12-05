@@ -1,0 +1,15 @@
+apiVersion: 1
+
+datasources:
+  - name: RthiAPI
+    type: yesoreyeram-infinity-datasource
+    access: proxy
+    uid: rthi-api
+    url: http://host.docker.internal:9102
+    isDefault: false
+    editable: false
+    jsonData:
+      tlsSkipVerify: true
+      allowedHosts:
+        - host.docker.internal:9102
+        - 127.0.0.1:9102

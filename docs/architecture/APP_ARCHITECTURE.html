@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Crypto Trading Bot — Full Application Architecture</title>
+<style>
+  :root {
+    --bg: #0b0f14;
+    --panel: #121a22;
+    --panel2: #18232e;
+    --border: #2a3a4a;
+    --text: #e7eef6;
+    --muted: #8aa0b5;
+    --accent: #3dd6c6;
+    --accent2: #6ea8fe;
+    --warn: #f0b429;
+    --danger: #ff6b6b;
+    --ok: #51cf66;
+    --champ: #ffd43b;
+    --mono: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+    --sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    background: radial-gradient(1200px 600px at 10% -10%, #1a2a3a 0%, transparent 50%),
+                radial-gradient(900px 500px at 100% 0%, #142a28 0%, transparent 45%),
+                var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  a { color: var(--accent2); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  header {
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(12px);
+    background: rgba(11, 15, 20, 0.88);
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 1.25rem;
+  }
+  header .row {
+    display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem;
+    align-items: center; justify-content: space-between;
+    max-width: 1400px; margin: 0 auto;
+  }
+  header h1 {
+    font-size: 1.05rem; margin: 0; font-weight: 650;
+    letter-spacing: 0.02em;
+  }
+  header h1 span { color: var(--accent); }
+  nav { display: flex; flex-wrap: wrap; gap: 0.4rem 0.75rem; font-size: 0.8rem; }
+  nav a { color: var(--muted); }
+  nav a:hover { color: var(--text); }
+  .meta {
+    font-family: var(--mono); font-size: 0.72rem; color: var(--muted);
+  }
+  main {
+    max-width: 1400px; margin: 0 auto; padding: 1.25rem;
+    display: grid; gap: 1.25rem;
+  }
+  section {
+    background: linear-gradient(180deg, var(--panel) 0%, var(--panel2) 100%);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.1rem 1.25rem 1.25rem;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.25);
+  }
+  section h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.05rem;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  section h2 .tag {
+    font-size: 0.65rem; font-family: var(--mono);
+    padding: 0.15rem 0.45rem; border-radius: 999px;
+    background: #203040; color: var(--accent); border: 1px solid #2d4558;
+  }
+  p.lead { color: var(--muted); margin: 0 0 1rem; max-width: 90ch; }
+  .grid2 { display: grid; grid-template-columns: 1.2fr 1fr; gap: 1rem; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; }
+  @media (max-width: 980px) {
+    .grid2, .grid3, .grid4 { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: rgba(0,0,0,0.22);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.75rem 0.85rem;
+  }
+  .card h3 {
+    margin: 0 0 0.35rem; font-size: 0.88rem;
+  }
+  .card p, .card li { font-size: 0.82rem; color: var(--muted); margin: 0; }
+  .card ul { margin: 0.35rem 0 0; padding-left: 1.1rem; }
+  .chip {
+    display: inline-block; font-family: var(--mono); font-size: 0.68rem;
+    padding: 0.12rem 0.4rem; border-radius: 6px;
+    background: #1c2c3c; border: 1px solid #31485c; color: #b8d4ef;
+    margin: 0.1rem 0.15rem 0.1rem 0;
+  }
+  .chip.champ { border-color: #7a6a20; color: var(--champ); background: #2a2410; }
+  .chip.ok { border-color: #2f6b3a; color: var(--ok); }
+  .chip.warn { border-color: #7a5b12; color: var(--warn); }
+  .chip.bad { border-color: #7a2f2f; color: var(--danger); }
+  table {
+    width: 100%; border-collapse: collapse; font-size: 0.8rem;
+  }
+  th, td {
+    text-align: left; padding: 0.4rem 0.5rem;
+    border-bottom: 1px solid #243442; vertical-align: top;
+  }
+  th { color: var(--muted); font-weight: 600; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  td code, .mono { font-family: var(--mono); font-size: 0.75rem; color: #c5e0ff; }
+  .flow {
+    font-family: var(--mono); font-size: 0.72rem;
+    background: #0a1016; border: 1px solid var(--border);
+    border-radius: 10px; padding: 0.85rem 1rem;
+    overflow-x: auto; white-space: pre; color: #9fbecf;
+    line-height: 1.45;
+  }
+  .flow .hi { color: var(--accent); }
+  .flow .y { color: var(--champ); }
+  .flow .b { color: var(--accent2); }
+  .flow .r { color: var(--danger); }
+  .flow .g { color: var(--ok); }
+  svg.arch { width: 100%; height: auto; display: block; }
+  .node {
+    fill: #15202b; stroke: #3a556e; stroke-width: 1.2;
+  }
+  .node.core { fill: #16302c; stroke: var(--accent); }
+  .node.ops { fill: #1a2438; stroke: var(--accent2); }
+  .node.data { fill: #2a2214; stroke: var(--warn); }
+  .node text { fill: var(--text); font-size: 11px; font-family: var(--sans); }
+  .edge { stroke: #4a6278; stroke-width: 1.4; fill: none; marker-end: url(#arrow); }
+  .legend { display: flex; flex-wrap: wrap; gap: 0.75rem; font-size: 0.75rem; color: var(--muted); margin-top: 0.6rem; }
+  .legend i {
+    display: inline-block; width: 10px; height: 10px; border-radius: 2px;
+    margin-right: 0.3rem; vertical-align: middle;
+  }
+  details { margin-top: 0.5rem; }
+  details summary {
+    cursor: pointer; color: var(--accent2); font-size: 0.85rem;
+    user-select: none;
+  }
+  footer {
+    max-width: 1400px; margin: 0 auto 2rem; padding: 0 1.25rem;
+    color: var(--muted); font-size: 0.75rem;
+  }
+  .stat {
+    font-family: var(--mono); font-size: 1.2rem; color: var(--accent); font-weight: 700;
+  }
+  .stat-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  #search {
+    width: min(280px, 100%);
+    background: #0e1620; border: 1px solid var(--border); color: var(--text);
+    border-radius: 8px; padding: 0.35rem 0.6rem; font-size: 0.8rem;
+  }
+  .hide { display: none !important; }
+  .stack-step {
+    display: grid; grid-template-columns: 2.2rem 1fr auto; gap: 0.5rem;
+    align-items: start; padding: 0.35rem 0;
+    border-bottom: 1px dashed #243442; font-size: 0.82rem;
+  }
+  .stack-step .n {
+    font-family: var(--mono); color: var(--accent); font-weight: 700;
+  }
+  .stack-step .mod { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <div class="row">
+    <div>
+      <h1>Crypto Trading Bot · <span>Full Architecture Map</span></h1>
+      <div class="meta">repo: crypto-trading-bot-clean · branch: champion/soak · tip: 7f8be46 · generated: 2026-07-22T21:42Z</div>
+    </div>
+    <nav>
+      <a href="#overview">Overview</a>
+      <a href="#topology">Topology</a>
+      <a href="#boot">Boot</a>
+      <a href="#loop">Loop</a>
+      <a href="#filters">Filters</a>
+      <a href="#modules">Modules</a>
+      <a href="#data">Data</a>
+      <a href="#dual">Dual paths</a>
+      <a href="#ops">Ops</a>
+      <a href="#json">JSON</a>
+    </nav>
+    <input id="search" type="search" placeholder="Filter modules…" aria-label="Filter modules" />
+  </div>
+</header>
+
+<main>
+  <section id="overview">
+    <h2>System overview <span class="tag">SOT = Champion soak</span></h2>
+    <p class="lead">
+      Python paper/live trading system centered on <strong>TradeEngine</strong>.
+      Live economic source of truth is the <span class="chip champ">Champion soak</span>
+      (15m thesis + 1m micro). Sacred is comparator only. Research backtests and
+      closed programs share modules but are not economic SOT.
+    </p>
+    <div class="grid4">
+      <div class="card"><div class="stat">~40k</div><div class="stat-label">trading_bot LOC</div></div>
+      <div class="card"><div class="stat">115</div><div class="stat-label">product .py files</div></div>
+      <div class="card"><div class="stat">146</div><div class="stat-label">scripts</div></div>
+      <div class="card"><div class="stat">108</div><div class="stat-label">experiment YAMLs</div></div>
+    </div>
+
+    <div style="margin-top:1rem">
+      <svg class="arch" viewBox="0 0 1100 520" role="img" aria-label="Architecture diagram">
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L6,3 L0,6 Z" fill="#4a6278" />
+          </marker>
+        </defs>
+        <!-- CLI -->
+        <rect class="node" x="40" y="20" width="160" height="48" rx="8"/>
+        <text x="120" y="42" text-anchor="middle">main.py</text>
+        <text x="120" y="56" text-anchor="middle" style="font-size:9px;fill:#8aa0b5">CLI paper/live/BT</text>
+
+        <!-- Config -->
+        <rect class="node" x="240" y="20" width="180" height="48" rx="8"/>
+        <text x="330" y="42" text-anchor="middle">Config + YAML</text>
+        <text x="330" y="56" text-anchor="middle" style="font-size:9px;fill:#8aa0b5">config.py · experiments/</text>
+
+        <!-- Engine core -->
+        <rect class="node core" x="460" y="100" width="200" height="56" rx="8"/>
+        <text x="560" y="125" text-anchor="middle">TradeEngine</text>
+        <text x="560" y="140" text-anchor="middle" style="font-size:9px;fill:#8aa0b5">engine.py · run loop</text>
+
+        <!-- Strategies -->
+        <rect class="node" x="40" y="110" width="180" height="56" rx="8"/>
+        <text x="130" y="132" text-anchor="middle">StrategyManager</text>
+        <text x="130" y="148" text-anchor="middle" style="font-size:9px;fill:#8aa0b5">Stoch + RSI · HMM · selector</text>
+
+        <!-- Filters -->
+        <rect class="node" x="260" y="110" width="170" height="56" rx="8"/>
+        <text x="345" y="132" text-anchor="middle">Filter stack</text>
+        <text x="345" y="148" text-anchor="middle" style="font-size:9px;fill:#8aa0b5">micro · guards · structure_tp</text>
+
+        <!-- Execution -->
+        <rect class="node core" x="700" y="110" width="180" height="56" rx="8"/>
+        <text x="790" y="132" text-anchor="middle">ExecutionEngine</text>
+        <text x="790" y="148" text-anchor="middle" style="font-size:9px;fill:#8aa0b5">classic | harness</text>
+
+        <!-- Connector -->
+        <rect class="node" x="40" y="220" width="180" height="48" rx="8"/>
+        <text x="130" y="242" text-anchor="middle">BinanceConnector</text>
+        <text x="130" y="256" text-anchor="middle" style="font-size:9px;fill:#8aa0b5">OHLCV · dry-run fills</text>
+
+        <!-- Regime -->
+        <rect class="node" x="260" y="220" width="170" height="48" rx="8"/>
+        <text x="345" y="242" text-anchor="middle">Regime / HMM</text>
+        <text x="345" y="256" text-anchor="middle" style="font-size:9px;fill:#8aa0b5">models/*.pkl</text>
+
+        <!-- Ledger -->
+        <rect class="node data" x="700" y="220" width="180" height="48" rx="8"/>
+        <text x="790" y="242" text-anchor="middle">Soak ledger</text>
+        <text x="790" y="256" text-anchor="middle" style="font-size:9px;fill:#8aa0b5">economic SOT JSONL</text>
+
+        <!-- Status -->
+        <rect class="node data" x="900" y="220" width="160" height="48" rx="8"/>
+        <text x="980" y="242" text-anchor="middle">Status JSON</text>
+        <text x="980" y="256" text-anchor="middle" style="font-size:9px;fill:#8aa0b5">ops telemetry</text>
+
+        <!-- Sidecars -->
+        <rect class="node ops" x="40" y="340" width="200" height="48" rx="8"/>
+        <text x="140" y="362" text-anchor="middle">Watchdog</text>
+        <text x="140" y="376" text-anchor="middle" style="font-size:9px;fill:#8aa0b5">paper_soak_watchdog</text>
+
+        <rect class="node ops" x="270" y="340" width="200" height="48" rx="8"/>
+        <text x="370" y="362" text-anchor="middle">Exporter :9101</text>
+        <text x="370" y="376" text-anchor="middle" style="font-size:9px;fill:#8aa0b5">Prometheus scrape</text>
+
+        <rect class="node ops" x="500" y="340" width="200" height="48" rx="8"/>
+        <text x="600" y="362" text-anchor="middle">Watcher / Notifier</text>
+        <text x="600" y="376" text-anchor="middle" style="font-size:9px;fill:#8aa0b5">signals · Telegram</text>
+
+        <rect class="node ops" x="730" y="340" width="200" height="48" rx="8"/>
+        <text x="830" y="362" text-anchor="middle">Grafana / Prom</text>
+        <text x="830" y="376" text-anchor="middle" style="font-size:9px;fill:#8aa0b5">docker-compose</text>
+
+        <!-- Research -->
+        <rect class="node" x="40" y="440" width="240" height="48" rx="8"/>
+        <text x="160" y="462" text-anchor="middle">Vectorized backtester</text>
+        <text x="160" y="476" text-anchor="middle" style="font-size:9px;fill:#8aa0b5">offline research (≠ live birth)</text>
+
+        <rect class="node" x="320" y="440" width="240" height="48" rx="8"/>
+        <text x="440" y="462" text-anchor="middle">Sacred / CapV2 / GRC / RTHI</text>
+        <text x="440" y="476" text-anchor="middle" style="font-size:9px;fill:#8aa0b5">parallel soaks · not Champion SOT</text>
+
+        <!-- edges -->
+        <path class="edge" d="M200,44 H240" />
+        <path class="edge" d="M420,44 H560 V100" />
+        <path class="edge" d="M220,138 H260" />
+        <path class="edge" d="M430,138 H460" />
+        <path class="edge" d="M660,128 H700" />
+        <path class="edge" d="M130,166 V220" />
+        <path class="edge" d="M345,166 V220" />
+        <path class="edge" d="M790,166 V220" />
+        <path class="edge" d="M880,244 H900" />
+        <path class="edge" d="M560,156 V300 H140 V340" />
+        <path class="edge" d="M790,268 V300 H370 V340" />
+        <path class="edge" d="M980,268 V390 H830 V388" />
+        <path class="edge" d="M370,388 H500" />
+        <path class="edge" d="M160,388 V440" />
+      </svg>
+      <div class="legend">
+        <span><i style="background:#16302c;border:1px solid #3dd6c6"></i>Core path</span>
+        <span><i style="background:#1a2438;border:1px solid #6ea8fe"></i>Ops sidecars</span>
+        <span><i style="background:#2a2214;border:1px solid #f0b429"></i>Data / SOT</span>
+        <span><i style="background:#15202b;border:1px solid #3a556e"></i>Supporting</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="topology">
+    <h2>Live identity &amp; process topology</h2>
+    <div class="grid2">
+      <div>
+        <table>
+          <tr><th>Item</th><th>Value</th></tr>
+          <tr><td>Economic SOT</td><td><code>Champion soak</code> · arm <code>champion_bc72h_progress_dynamic</code></td></tr>
+          <tr><td>Config</td><td><code>experiments/configs/paper_stoch_minimal_v1_bc72h_progress_soak_dynamic_guards.yaml</code></td></tr>
+          <tr><td>Preset</td><td><code>stoch_rsi_ens</code> (Stoch + RSI — name says stoch_minimal historically)</td></tr>
+          <tr><td>TF</td><td>Primary <code>15m</code> · Micro <code>1m</code></td></tr>
+          <tr><td>Trail / IL</td><td>Trail <span class="chip ok">OFF</span> · IL <span class="chip ok">OFF</span></td></tr>
+          <tr><td>Comparator</td><td>Sacred · <code>max_volume.yaml</code></td></tr>
+          <tr><td>Launcher</td><td><code>scripts/launch_d1_soak.sh</code> / <code>restart_champion_soak.sh</code></td></tr>
+          <tr><td>Status / ledger</td><td><code>logs/paper_status/champion_status.json</code> · <code>ledger/champion_*</code></td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <h3>Process set (host)</h3>
+        <ul>
+          <li><span class="chip champ">main.py</span> Champion economic process</li>
+          <li><span class="chip">main.py sacred</span> comparator</li>
+          <li><span class="chip">exporter :9101</span> Prometheus metrics</li>
+          <li><span class="chip">watchdog loop</span> 300s supervise</li>
+          <li><span class="chip">signal watcher</span> human + inconsistencies</li>
+          <li><span class="chip">trade notifier</span> Telegram trades</li>
+          <li><span class="chip">telegram :9108</span> Grafana alerts</li>
+          <li><span class="chip">lookout streams</span> diagnostic tails</li>
+          <li><span class="chip">Prom + Grafana</span> docker compose</li>
+        </ul>
+        <p style="margin-top:0.6rem">Worktree soaks (not SOT): CapV2 :9103 · GRC :9104 · RTHI :9102 · Breakout :9105</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="boot">
+    <h2>Boot call chain</h2>
+    <div class="flow"><span class="hi">scripts/launch_d1_soak.sh</span>
+  └─ <span class="b">python3 main.py --config &lt;champion.yaml&gt;</span>
+       ├─ Config(config_path) · validate · fingerprint · startup_diagnostics
+       ├─ measurement_integrity.log_effective_integrity_params
+       └─ MODE=paper → <span class="y">run_trading(config)</span>
+            ├─ RiskManager
+            ├─ strategy_factory → StochasticStrategy + RSIStrategy  (<span class="g">stoch_rsi_ens</span>)
+            ├─ StrategyManager(watchlist, strategies)
+            └─ <span class="hi">TradeEngine</span>(config, risk, SM, connector=None)
+                 ├─ ExecutionEngine + soak ledgers restore
+                 ├─ SignalProcessor + MicroConfirmationService
+                 └─ asyncio.run(engine.run())
+                      restore opens → live_reconcile → purge stale → <span class="y">main loop</span></div>
+  </section>
+
+  <section id="loop">
+    <h2>Steady-state loop <span class="tag">~1s tick · MD 60s · signals ~10s</span></h2>
+    <div class="grid2">
+      <div class="flow">TradeEngine.run
+  ├─ fetch market data (BinanceConnector)
+  ├─ MicroConfirmation.refresh_intrabar (1m)
+  ├─ SignalProcessor.get_strategy_signals
+  │    └─ StrategyManager.generate_all_signals
+  │         ├─ OHLCV 15m
+  │         ├─ HMM / LiveRegimeService
+  │         ├─ Stoch + RSI signals
+  │         └─ selector weights / RAP → Weighted_Vote?
+  ├─ apply_regime_sl_tp_to_signal
+  ├─ apply_live_pre_execution_filters  <span class="y">(+ structure_tp)</span>
+  ├─ apply_execution_helpers_to_signal
+  ├─ check_exits_for_incoming_signals
+  ├─ execute_signals
+  │    ├─ harness_execution_bridge  <span class="g">(Champion typical)</span>
+  │    └─ classic entry/exit + slot_release
+  ├─ soak_persistence ledger open/close
+  │    └─ rthi_shadow_tags (observe-only)
+  └─ status_snapshot.write_status_snapshot</div>
+      <div>
+        <div class="card">
+          <h3>Economic truth hierarchy</h3>
+          <ol style="margin:0.4rem 0 0;padding-left:1.2rem;color:var(--muted);font-size:0.85rem">
+            <li><strong style="color:var(--champ)">Ledger JSONL</strong> — edge SOT</li>
+            <li>Status JSON — ops telemetry</li>
+            <li>Prometheus/Grafana — derived views</li>
+          </ol>
+        </div>
+        <div class="card" style="margin-top:0.75rem">
+          <h3>Exit / risk stack</h3>
+          <ul>
+            <li>Geo SL/TP (regime tables)</li>
+            <li>structure_tp on entry (extended_only)</li>
+            <li>trail default OFF</li>
+            <li>max_hold 336h · funding ON</li>
+            <li>slot_release (exceptional only)</li>
+            <li>stale_restored_purge (ops, contaminates edge stats)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="filters">
+    <h2>Pre-execution filter stack (order)</h2>
+    <p class="lead">Active when <code>enable_execution_helpers_parity</code> is true (Champion).</p>
+    <div id="filter-list"></div>
+  </section>
+
+  <section id="modules">
+    <h2>Module catalog <span class="tag">trading_bot/</span></h2>
+    <p class="lead">Search filters rows. Full machine-readable catalog is in <code>APP_ARCHITECTURE.json</code>.</p>
+    <div id="module-tables"></div>
+  </section>
+
+  <section id="data">
+    <h2>Data stores &amp; artifacts</h2>
+    <div class="grid2">
+      <table>
+        <tr><th>Path</th><th>Role</th></tr>
+        <tr><td><code>logs/paper_status/champion_status.json</code></td><td>Ops status snapshot</td></tr>
+        <tr><td><code>logs/paper_status/ledger/champion_closed_trades.jsonl</code></td><td>Closed trade SOT</td></tr>
+        <tr><td><code>logs/paper_status/ledger/champion_open_positions.jsonl</code></td><td>Open restore SOT</td></tr>
+        <tr><td><code>logs/paper_status/ledger/champion_rthi_shadow_tags.jsonl</code></td><td>RTHI co-tags</td></tr>
+        <tr><td><code>logs/paper_rich/&lt;arm&gt;/paper_signals_*.jsonl</code></td><td>Emitted signals</td></tr>
+        <tr><td><code>logs/paper_status/champion_soak.log</code></td><td>Process log</td></tr>
+        <tr><td><code>data/persistence/</code></td><td>Legacy position files</td></tr>
+        <tr><td><code>data/historical/</code></td><td>OHLCV research corpus</td></tr>
+        <tr><td><code>models/hmm_regime_model.pkl</code></td><td>HMM regime model</td></tr>
+      </table>
+      <div class="card">
+        <h3>Top-level tree</h3>
+        <div class="flow" style="font-size:0.7rem">crypto-trading-bot-clean/
+├── main.py                 CLI
+├── config.yaml             default config
+├── trading_bot/            ★ product (~40k LOC)
+├── scripts/                ops + research (146)
+├── experiments/configs/    108 YAMLs
+├── tests/ + trading_bot/tests/
+├── monitoring/             prom + grafana + systemd
+├── data/  models/  logs/
+├── docs/  AGENTS.md  RESEARCH_LOG.md
+└── archive/  multi_scale_path_research/ …</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="dual">
+    <h2>Dual paths &amp; known gaps</h2>
+    <div class="grid2">
+      <table>
+        <tr><th>Path pair</th><th>Risk</th></tr>
+        <tr><td>Live class strategies vs vectorized runners</td><td>Offline BT ≠ live signal set</td></tr>
+        <tr><td>Harness execution vs classic</td><td>Champion harness-on; Sacred may differ</td></tr>
+        <tr><td>Status realized vs ledger</td><td>Edge only from ledger + clean windows</td></tr>
+        <tr><td>15m primary vs 1m micro</td><td>Do not finish incomplete 15m bars</td></tr>
+        <tr><td><code>--config</code> YAML vs root <code>config.yaml</code></td><td>Second identity if flag omitted</td></tr>
+      </table>
+      <div class="card">
+        <h3>Known gaps</h3>
+        <ul>
+          <li><span class="chip bad">CLI backtest</span> imports missing <code>trading_bot.backtester</code></li>
+          <li><span class="chip warn">No CI</span> — local pytest only</li>
+          <li><span class="chip warn">udisks rename</span> breaks absolute sidecar paths</li>
+          <li>Research YAML sprawl (108 files) — see <code>LIVE.md</code></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="ops">
+    <h2>Ops scripts &amp; monitoring</h2>
+    <div class="grid3">
+      <div class="card">
+        <h3>Launch / restart</h3>
+        <ul>
+          <li><code>launch_d1_soak.sh</code></li>
+          <li><code>restart_champion_soak.sh</code></li>
+          <li><code>launch_metrics_exporter.sh</code></li>
+          <li><code>start_watchdog_loop.sh</code></li>
+          <li><code>launch_champion_signal_watcher.sh</code></li>
+          <li><code>launch_paper_soak_monitoring.sh</code></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Health</h3>
+        <ul>
+          <li><code>infra_health_check.py</code></li>
+          <li><code>champion_signal_watcher_health.py</code></li>
+          <li><code>paper_soak_watchdog.py</code></li>
+          <li><code>champion_error_sweep.py</code></li>
+          <li><code>audit_soak_integrity.py</code></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Observability</h3>
+        <ul>
+          <li>Exporter :9101 · webhook :9108</li>
+          <li><code>monitoring/docker-compose.yml</code></li>
+          <li>Dashboard UID <code>paper-soak-overview</code></li>
+          <li>systemd user unit paper-soak-monitoring</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="json">
+    <h2>Machine-readable map</h2>
+    <p class="lead">
+      Complete structured architecture lives next to this page:
+      <a href="./APP_ARCHITECTURE.json"><code>docs/architecture/APP_ARCHITECTURE.json</code></a>
+    </p>
+    <div class="card">
+      <h3>JSON top-level keys</h3>
+      <p>
+        <span class="chip">meta</span>
+        <span class="chip">identity</span>
+        <span class="chip">layers</span>
+        <span class="chip">runtime_modes</span>
+        <span class="chip">boot_call_chain</span>
+        <span class="chip">process_topology</span>
+        <span class="chip">modules</span>
+        <span class="chip">filter_stack_order</span>
+        <span class="chip">steady_state_loop</span>
+        <span class="chip">dual_paths</span>
+        <span class="chip">data_stores</span>
+        <span class="chip">edges</span>
+        <span class="chip">config_surface</span>
+        <span class="chip">scripts_taxonomy</span>
+        <span class="chip">tests</span>
+        <span class="chip">known_gaps</span>
+      </p>
+      <details>
+        <summary>Embed preview (loaded at runtime if fetch allowed)</summary>
+        <pre id="json-preview" class="flow" style="max-height:280px;overflow:auto;margin-top:0.5rem">Loading APP_ARCHITECTURE.json …</pre>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Companion sources: <code>CHAMPION_SOAK_CALL_GRAPH.md</code> · <code>FILE_SYSTEM_MAP.md</code> · <code>CHAMPION_PROGRAM_SPINE.md</code> · <code>AGENTS.md</code>.
+  Writing standard: ASD-STE100 L1+L2 forward-only. This page is a map, not a promotion gate.
+</footer>
+
+<script>
+/* Inline architecture data (mirrors APP_ARCHITECTURE.json modules + filters for offline render) */
+const ARCH = {
+  filter_stack_order: [
+    {step:1, name:"freshness", module:"live_signal_filters"},
+    {step:2, name:"emit_once", module:"live_signal_filters"},
+    {step:3, name:"research_entry_context", module:"execution_helpers"},
+    {step:4, name:"regime_strategy_blacklist", module:"live_signal_filters"},
+    {step:5, name:"cooldown", module:"live_signal_filters"},
+    {step:6, name:"regime_confidence", module:"live_signal_filters"},
+    {step:7, name:"smc (usually off)", module:"live_signal_filters"},
+    {step:8, name:"anti_chase", module:"entry_anti_chase_filters"},
+    {step:9, name:"micro_confirmation (1m)", module:"micro_confirmation"},
+    {step:10, name:"entry_guards / scale-in / caps", module:"entry_guard_*"},
+    {step:11, name:"structure_tp (extended_only)", module:"structure_tp"},
+    {step:12, name:"allow_short_trading", module:"live_signal_filters"},
+    {step:13, name:"regime SL/TP", module:"live_execution_adapter"},
+    {step:14, name:"helpers sizing / Kelly", module:"execution_helpers"},
+    {step:15, name:"execute (+ harness)", module:"execution"},
+    {step:16, name:"slot_release on cap", module:"slot_release"}
+  ],
+  modules: {
+    "Spine": [
+      ["engine.py", "603", "TradeEngine main loop"],
+      ["execution.py", "1723", "ExecutionEngine entries/exits/harness"],
+      ["execution_helpers.py", "3393", "SL/TP/trail freeze, sizing, structure_tp apply"],
+      ["strategy_manager.py", "1020", "Multi-strategy gen + aggregation"],
+      ["strategy_factory.py", "~300", "Presets stoch_rsi_ens / minimal / modern"],
+      ["signal_processor.py", "~200", "Throttle bridge to SM"],
+      ["risk_manager.py", "868", "Risk shell / kill switch hooks"],
+      ["connector.py", "1461", "Binance + Mock"],
+      ["config.py", "1092", "YAML → Config object"]
+    ],
+    "Filters & guards": [
+      ["live_signal_filters.py", "1154", "Pre-exec stack + structure_tp live"],
+      ["micro_confirmation.py", "531", "1m micro filter"],
+      ["entry_guard_scale_in.py", "—", "Exceptional expand"],
+      ["entry_guard_cap_count.py", "—", "Cap counting"],
+      ["entry_anti_chase_filters.py", "—", "Reentry / extension"],
+      ["slot_release.py", "344", "Exceptional seat free"],
+      ["structure_tp.py", "396", "Extended-only structure TP"],
+      ["live_execution_adapter.py", "—", "Regime SL/TP + size adapter"]
+    ],
+    "Regime": [
+      ["regime_hmm.py", "531", "HMM model"],
+      ["regime_service.py", "—", "LiveRegimeService"],
+      ["regime_selector.py", "—", "Selector config"],
+      ["selector_runtime.py", "—", "Weights / RAP hot path"],
+      ["regime.py", "—", "Types / helpers"]
+    ],
+    "Soak & observability": [
+      ["soak_persistence.py", "952", "Ledgers, restore, RTHI hooks"],
+      ["status_snapshot.py", "687", "Write status JSON"],
+      ["soak_metrics.py", "—", "Counters"],
+      ["soak_prometheus.py", "590", "Metric definitions"],
+      ["rthi_shadow_tags.py", "432", "Observe-only co-tags"],
+      ["trade_notify.py", "—", "Notify pipeline"],
+      ["champion_signals_paths.py", "—", "Signal path helpers"]
+    ],
+    "Strategies": [
+      ["strategies/stochastic.py", "—", "Champion component"],
+      ["strategies/rsi.py", "—", "Champion component"],
+      ["strategies/stochrsi.py", "—", "StochRSI"],
+      ["strategies/ma_crossover.py", "—", "MA"],
+      ["strategies/macd.py", "—", "MACD"],
+      ["strategies/helpers/strategy_runners.py", "—", "Vectorized offline"],
+      ["strategies/helpers/intelligence_layer.py", "—", "IL (off on Champion)"]
+    ],
+    "Data & backtest": [
+      ["vectorized_backtester.py", "1279", "Active research BT"],
+      ["data_loader.py", "452", "Historical load"],
+      ["shadow.py", "891", "ShadowRunner (off)"],
+      ["harness_execution_bridge.py", "—", "Harness path"],
+      ["funding.py", "331", "Funding accrual"],
+      ["backtester.py.deprecated", "—", "CLI BT broken import"]
+    ]
+  }
+};
+
+function renderFilters() {
+  const el = document.getElementById("filter-list");
+  el.innerHTML = ARCH.filter_stack_order.map(s => `
+    <div class="stack-step">
+      <div class="n">${String(s.step).padStart(2,"0")}</div>
+      <div>${s.name}</div>
+      <div class="mod">${s.module}</div>
+    </div>`).join("");
+}
+
+function renderModules() {
+  const root = document.getElementById("module-tables");
+  root.innerHTML = Object.entries(ARCH.modules).map(([group, rows]) => `
+    <div class="card module-group" data-group="${group}" style="margin-bottom:0.75rem">
+      <h3>${group}</h3>
+      <table>
+        <tr><th>File</th><th>LOC</th><th>Role</th></tr>
+        ${rows.map(r => `
+          <tr class="mod-row" data-text="${(r[0]+" "+r[2]).toLowerCase()}">
+            <td><code>${r[0]}</code></td>
+            <td class="mono">${r[1]}</td>
+            <td>${r[2]}</td>
+          </tr>`).join("")}
+      </table>
+    </div>`).join("");
+}
+
+document.getElementById("search").addEventListener("input", (e) => {
+  const q = e.target.value.trim().toLowerCase();
+  document.querySelectorAll(".mod-row").forEach(row => {
+    row.classList.toggle("hide", q && !row.dataset.text.includes(q));
+  });
+});
+
+renderFilters();
+renderModules();
+
+// Optional: fetch sibling JSON for preview
+fetch("./APP_ARCHITECTURE.json")
+  .then(r => r.ok ? r.json() : Promise.reject())
+  .then(j => {
+    document.getElementById("json-preview").textContent =
+      JSON.stringify({ meta: j.meta, identity: j.identity, layers: j.layers, edges: j.edges?.slice?.(0,8) }, null, 2)
+      + "\n… see full APP_ARCHITECTURE.json for modules, filters, scripts, data_stores";
+  })
+  .catch(() => {
+    document.getElementById("json-preview").textContent =
+      "Open APP_ARCHITECTURE.json alongside this HTML (fetch blocked or file missing).";
+  });
+</script>
+</body>
+</html>

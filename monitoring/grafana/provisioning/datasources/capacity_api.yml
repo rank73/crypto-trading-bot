@@ -1,0 +1,19 @@
+apiVersion: 1
+
+datasources:
+  - name: CapacityAPI
+    type: yesoreyeram-infinity-datasource
+    access: proxy
+    uid: capacity-api
+    url: http://host.docker.internal:9103
+    isDefault: false
+    editable: true
+    jsonData:
+      tlsSkipVerify: true
+      allowedHosts:
+        - "*"
+        - http://host.docker.internal:9103
+        - https://host.docker.internal:9103
+        - host.docker.internal:9103
+        - http://127.0.0.1:9103
+        - 127.0.0.1:9103

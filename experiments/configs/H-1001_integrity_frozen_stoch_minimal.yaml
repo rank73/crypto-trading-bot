@@ -1,0 +1,178 @@
+# =============================================================================
+# H-1001 — Integrity-Frozen Stoch Minimal (ARCHIVE / CLOSED RESEARCH)
+# =============================================================================
+# STATUS (2026-07-16): CLOSED — KILL for promotion stands.
+#   Closeout: docs/decisions/H-1001_CLOSED.md
+#   Validation: docs/decisions/H-1001_VALIDATION.md
+#   Live economic SOT: Champion soak — docs/decisions/CHAMPION_PROGRAM_SPINE.md
+#
+# Do NOT use this YAML as a replacement for champion soak.
+# Do NOT reopen H-1001 without a new H-ID + material design change + user charter.
+# Retained as an offline measurement vessel archive only.
+#
+# Integrity Freeze date: 2026-07-15
+# Parent lineage: paper_stoch_minimal_v0 (H1 / H-0001) — RETIRED for promotion
+# H-ID: H-1001 (do NOT reuse H-0001 / H1 IDs)
+#
+# Original purpose: clean configuration under the measurement integrity contract.
+# NOT a claim of edge. Offline multi-regime promotion bar: FAILED (KILL).
+#
+# Integrity contract (for any historical claim on this family):
+#   - trailing_stop.enabled: false (explicit freeze OFF)
+#   - backtest_realism.fill_mode: open (next candle open only)
+#   - closed_bar_signals_only: true
+#   - fee_rate: 0.001 per side
+#   - Startup must log every effective param via measurement_integrity
+# =============================================================================
+
+hypothesis_id: H-1001
+trial_family: integrity_frozen_stoch_minimal_v1
+integrity_freeze_version: "2026-07-15"
+
+anti_martingale_lite:
+  enabled: false
+
+backtest_detailed_export: true
+backtest_interval: 15m
+timeframe: 15m
+closed_bar_signals_only: true
+
+balance: 10000
+initial_balance: 10000
+fee_rate: 0.001
+
+enable_shadow_mode: false
+enable_rich_observability: true
+enable_live_hmm_regime: true
+live_hmm_refresh_bars: 1000
+enable_backtester_parity_mode: false
+enable_execution_helpers_parity: true
+enable_funding_accrual: true
+max_hold_hours: 336
+funding_regime_gate_max_rate: 0
+exit_on_opposite_signal: false
+
+# --- Integrity freeze: trailing OFF (explicit) ---
+trailing_stop:
+  enabled: false
+  activation_threshold_pct: 0.01
+  trail_distance_pct: 0.02
+  max_trail_distance_pct: 0.05
+  min_profit_pct: 0.02
+  use_regime_adjustments: false
+  freeze_at_entry_regime: true
+
+# --- Integrity freeze: next-open fills (proven in code) ---
+backtest_realism:
+  base_slippage_pct: 0.08
+  high_volatility_multiplier: 1.5
+  extreme_volatility_multiplier: 2.0
+  fill_mode: open
+  check_protective_stops_per_candle: true
+  exit_on_opposite_signal: false
+  exit_priority:
+    - protective_stops
+    - signal_exit
+    - manual_close
+
+intelligence_layer:
+  enabled: false
+  dynamic_ensemble:
+    enabled: false
+
+k_period: 10
+d_period: 3
+long_period: 30
+short_period: 8
+macd_fast_period: 8
+macd_signal_period: 5
+macd_slow_period: 21
+market_data_interval: 60
+max_concurrent_positions: 8
+max_drawdown_pct: 20.0
+max_position_value_usdt: 5000.0
+max_total_exposure: 50000
+min_crossover_pct: 0.003
+mode: paper
+paper_soak_arm: champion
+overbought_level: 60
+oversold_level: 40
+position_sizing:
+  max_risk_pct: 0.05
+  min_position_value_usdt: 20.0
+  min_risk_pct: 0.01
+
+regime_adaptive_params:
+  low_vol_ranging:
+    stochastic:
+      bad_regime_overbought_delta: -5
+      bad_regime_oversold_delta: 5
+      d_period: 3
+      k_period: 8
+      overbought_level: 72
+      oversold_level: 28
+
+regime_strategy_allocation:
+  default:
+    enabled_strategies: [stochastic]
+    max_exposure_multiplier: 1.0
+    weights:
+      stochastic: 1.0
+  low_vol_ranging:
+    enabled_strategies: [stochastic]
+    max_exposure_multiplier: 1.0
+    weights:
+      stochastic: 1.0
+  bear_chop:
+    enabled_strategies: [stochastic]
+    max_exposure_multiplier: 1.0
+    weights:
+      stochastic: 1.0
+  bear_trend:
+    enabled_strategies: [stochastic]
+    max_exposure_multiplier: 1.0
+    weights:
+      stochastic: 1.0
+  high_vol_chaos:
+    enabled_strategies: [stochastic]
+    max_exposure_multiplier: 1.0
+    weights:
+      stochastic: 1.0
+
+regime_strategy_blacklist: {}
+retracement_min_swing_pct: 0.3
+risk_percentage: 1.0
+rsi_period: 8
+safety_rails:
+  enabled: true
+  max_dd_per_trade_pct: -0.2
+  cooldown_after_force_close_hours: 0
+  cooldown_after_ladder_hours: 0
+signal_cooldown_minutes: 0
+smc_filters:
+  enabled: false
+smc_confluence:
+  enabled: false
+stochastic_overbought_level: 75
+stochastic_oversold_level: 25
+strategy_signal_interval: 10
+use_mock_connector: true
+use_public_only: true
+use_regime_adaptation: true
+check_protective_stops_per_candle: true
+execute_exits_before_entry: true
+use_websocket: true
+watchlist: [BTC/USDT]
+signal_filtering:
+  confidence_thresholds:
+    bear_chop: 0.50
+    bear_trend: 0.25
+    high_vol_chaos: 0.18
+    low_vol_ranging: 0.55
+    default: 0.20
+  cooldowns:
+    bear_chop: 10
+    bear_trend: 15
+    high_vol_chaos: 10
+    low_vol_ranging: 10
+    default: 5

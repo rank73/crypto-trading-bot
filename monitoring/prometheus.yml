@@ -1,0 +1,42 @@
+global:
+  scrape_interval: 30s
+  evaluation_interval: 30s
+
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+scrape_configs:
+  - job_name: champion_soak
+    static_configs:
+      - targets: ["host.docker.internal:9101"]
+        labels:
+          service: paper_soak
+  - job_name: rthi_witness
+    static_configs:
+      - targets: ["host.docker.internal:9102"]
+        labels:
+          service: rthi_witness
+  # Isolated capacity_v2 paper soak (worktree) — NEVER share :9101 with champion
+  - job_name: capacity_v2_soak
+    static_configs:
+      - targets: ["host.docker.internal:9103"]
+        labels:
+          service: capacity_v2_paper_soak
+          soak_type: paper
+          book: capacity_v2
+  # Isolated breakout dual-TF paper soak (worktree) — NEVER share :9101 with champion
+  - job_name: breakout_dual_tf_soak
+    static_configs:
+      - targets: ["host.docker.internal:9105"]
+        labels:
+          service: breakout_dual_tf_paper_soak
+          soak_type: paper
+          book: dual_tf_v1
+  # Isolated GRC bear spot paper soak (worktree) — NEVER share :9101 with champion
+  - job_name: grc_bear_spot
+    static_configs:
+      - targets: ["host.docker.internal:9104"]
+        labels:
+          service: grc_bear_spot_paper_soak
+          soak_type: paper
+          book: grc_bear_spot

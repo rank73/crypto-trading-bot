@@ -1,0 +1,10 @@
+backtest_detailed_export: true
+ATTACH_ENTRY_CONTEXT: true
+intelligence_layer:
+  enabled: true
+  mode: empirical_v1
+  rich_state_parquet: logs/rich_historical/2026_full_updated/rich_state_2026_2026-01-01_2026-05-17_every5.parquet
+  dynamic_ensemble:
+    enabled: true
+    mode: table_rich
+  empirical_tables_path: logs/empirical_intelligence_tables/broad_ctx_pers_with_2022_2026_20260603_2014/empirical_intelligence_tables.json

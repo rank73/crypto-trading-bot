@@ -1,0 +1,747 @@
+# iter3: generalize proven soft upstream/rap/IL from stoch in bad (2023 large-n validation) to next drags. Volume sacred. Soft-only. Evidence: 2023 224t richer + re-verifies.
+# 
+# Paper/Shadow config for Thread 1 IL validation and monitoring (richer 60d iter1 + dyn table_rich + rich layer)
+# 
+# Enables Shadow/paper trading simulation with full IL observability.
+# - IL fields (size_mult, intelligence_reason, refinement_reasons, dyn, has_ref, entry_context, etc.) are emitted via observability and detailed export.
+# - Trouble cells (stochastic/stochrsi in bad/poor/low_vol + now iter3: bollinger_bands/rsi_mean_reversion/atr_squeeze_breakout in low_vol_ranging; macd/stoch in bear_trend; macd in bear_chop) will have cons size_mult and refinement tags visible.
+# - Volume baseline remains fully independent: run plain with experiments/configs/max_volume.yaml in parallel for side-by-side.
+# 
+# 2023 iter2 evidence (large-n validation for generalization to iter3): 
+# Sacred (max_volume.yaml): 240 trades, PnL +120.49, WR 31.25%, has_ref_rate=0.525, size_m=1.0
+# Richer (paper_richer_iter2 + runners proxies): 224 trades (~93% retention), PnL +279.44 (+132% rel), WR 40.6% (+9.4pp), SL 59.4%, size_m 0.971, has_ref 0.728.
+# Key: low_vol_ranging protected + improved (wr 30->40%, +123 pnl dominant volume); focus hv/bc/bt volume gains + wr lift (bear_trend 40->58.8%, bt stoch/macd lifts); 73% has_ref; proxies (bad_setup 0.70, mq_guard, upstream_*, exit_sympathy, pers, quality tiers) effective per runners + enriched.
+# See: empirical_intelligence_tables/iter2_2023_full/analyze_2023_full (weak cells + suggest-next + impact-ranked), 2023_iter2_synthesis.md, focus_cells_tagged_summary.csv, focus_regime_strat_tagged_summary.csv, enriched_2023_richer_iter2.parquet .
+# iter3: extend the exact 04.06 soft proxy/rap/IL pattern (cheap local at birth + rap-driven conf mult + tags + exit/poor/quality sympathy) from stoch in bad to the next high-impact drags per 2023 analyze suggest-next. No hard gates. Volume sacred (max_volume untouched).
+# 
+# To run paper/Shadow simulation:
+#   python tests/test_180day_backtest.py --config experiments/configs/paper_richer_iter3.yaml --start YYYY-MM-DD --end YYYY-MM-DD --export-csv
+# For live paper: use main engine/strategy with this config (mode: paper, paper connector), enable_rich_observability will log to logs/paper_rich/.
+# ShadowRunner and observability hooks will capture IL decisions at runtime.
+#
+# Non-negotiable: plain max_volume.yaml is never modified and always runnable independently.
+# For richer: native runner birth (refinement_reasons, has_native_richer_tags, upstream_*/poor_ctx_*/quality tiers etc. from strategy_runners) + IL (empirical + dynamic_ensemble) + exec/risk helpers parity (kelly/SL/TP/anti via adapter) is primary path.
+# Shadow/parity_il = pure obs/diag only (pre-signal rich ctx producer + post rich logs for comparison). Legacy 5 + thin RiskManager = sacred volume baseline only (max_volume.yaml + explicit legacy_baseline preset, parity OFF).
+# See plan.md Inc 3, Inc 2 gate close + flip the switch in INC2_PAPER_VERIFICATION_EVIDENCE.md + handover 019 + INC2_EVIDENCE.
+# Exact future richer live (when user provides keys + directs): USE_TESTNET=true LIVE_RICHER_APPROVED=1 python main.py --config experiments/configs/paper_richer_iter3.yaml
+# Parallel sacred (mandatory, separate terminal): python main.py --config experiments/configs/max_volume.yaml
+# Paper richer (current no-keys scope): PYTHONPATH=. python scripts/run_paper_diagnostic_collection.py --config experiments/configs/paper_richer_iter3.yaml --replay --replay-steps 400 --replay-window 400
+
+anti_martingale_lite:
+  enabled: false
+backtest_detailed_export: true
+balance: 10000
+enable_shadow_mode: true  # For Shadow/paper integration (checked in observability/should_enable and ShadowRunner paths)
+
+confidence_thresholds_legacy:
+  default: 0.05
+  low_vol_ranging: 0.05
+cooldowns:
+  default: 0
+  low_vol_ranging: 0
+d_period: 3
+dca_ladder:
+  enabled: false
+enable_rich_observability: true
+# Phase 1 campaign: LiveRegimeService (default false globally; enabled here for paper validation)
+enable_live_hmm_regime: true
+live_hmm_refresh_bars: 1000
+enable_backtester_parity_mode: true
+# Phase 5 Live Rollout (unified richer): full modern path (native runners for refinement_reasons + IL + exec helpers parity).
+# This richer yaml + MODE=paper or live uses factory auto modern_runners_rich + the adapter for soft IL/exec effects.
+# Sacred volume baseline (max_volume.yaml) must stay independent with parity OFF + legacy_baseline construction.
+enable_execution_helpers_parity: true
+exit_on_opposite_signal: false
+fee_rate: 0.001
+initial_balance: 10000
+intelligence_layer:
+  dynamic_ensemble:
+    enabled: true
+    mode: table_rich
+  empirical_tables_path: logs/empirical_intelligence_tables/broad_fixed_min8_recency_targeted_shortpers_iter1_202606/empirical_intelligence_tables.json
+  enabled: true
+  mode: empirical_v1
+  rich_state_parquet: logs/rich_historical_large_fixed/rich_state_2026_2025-01-01_2026-06-06_every2.parquet  # Historical large window fixed rich (2025-01-01 to 2026-06-06 every2, full-year HMM context, post-fix batch2). Exact per large-historical three-way + Phase 3 MACD polish request. 59k+ records.
+k_period: 10
+kelly_position_sizing:
+  max_position_pct: 30.0
+  min_position_pct: 0.2
+long_period: 30
+macd_fast_period: 8
+macd_signal_period: 5
+macd_slow_period: 21
+market_data_interval: 60
+max_concurrent_positions: 50
+max_drawdown_pct: 20.0
+max_position_value_usdt: 5000.0
+max_total_exposure: 50000
+min_crossover_pct: 0.003
+mode: paper
+overbought_level: 60
+oversold_level: 40
+position_sizing:
+  max_risk_pct: 0.05
+  min_position_value_usdt: 20.0
+  min_risk_pct: 0.01
+regime_adaptive_params:
+  low_vol_ranging:
+    bollinger_bands:
+      bb_period: 12
+      bb_std_dev: 1.5
+      # iter3 (2026-06-14): add full soft upstream/rap per 2023 analyze_2023_full suggest-next (low_vol_ranging.bollinger_bands vol:28t -50.3 wr10.7% top impact; d_pnl+55 in iter2 but reach=0 in richer slice). Evidence from 2023 224t + re-verifies tagged reach/low_vol safe.
+      # Follow exact stoch low_vol pattern (and rsi/atr recs): cheap local (tight_range, prior, adverse, vol_z, pers) at birth in runners.py -> conf *= + upstream_*_tag + exit_sympathy + poor_ctx + quality tiers.
+      # proxy_tight_range_threshold ~0.015, proxy_conf_mult ~0.85 (conservative for volume-first). 
+      # rap-guard: sacred max_volume.yaml untouched (runners.py if bb_rap and 'proxy_conf_mult_tight_rng' in bb_rap: only then apply (key presence; max low_vol bb basic only); else exact prior + no new keys). Hardened 2026-06-14.
+      proxy_tight_range_threshold: 0.015
+      proxy_bad_setup_prior_ret_threshold: 0.001
+      proxy_vol_z_threshold: 1.5
+      proxy_conf_mult_tight_rng: 0.85
+      proxy_conf_mult_bad_setup: 0.85
+      proxy_conf_mult_vol_expand: 0.90
+      upstream_tight_rng_bollinger_tag: upstream_tight_rng_bollinger
+      upstream_bad_setup_bollinger_tag: upstream_bad_setup_bollinger
+      upstream_vol_expand_bollinger_tag: upstream_vol_expand_bollinger
+      exit_sl_sympathy_mult: 0.93
+      exit_tp_sympathy_mult: 1.03
+      exit_sympathy_tag: exit_sympathy_bollinger_lowvol
+      poor_ctx_prior_threshold: 0.001
+      poor_ctx_adverse_threshold: 0.3
+      poor_ctx_mq_threshold: 0.55
+      poor_ctx_hyp_rr_threshold: 1.8
+      poor_ctx_size_mult: 0.90
+      poor_ctx_tag: poor_ctx_broadened_bollinger_lowvol
+      refinement_quality_mq_threshold: 0.50
+      refinement_quality_poor_ctx: true
+      refinement_high_quality_mult: 0.85
+      refinement_low_quality_mult: 0.95
+      high_quality_refinement_tag: high_quality_refinement_bollinger_lowvol
+      low_quality_refinement_tag: refinement_quality_tier_2_bollinger_lowvol
+      # pers_high_prune if applicable for long persistence in low_vol drag (per 2023 focus + stoch pattern): 
+      pers_high_prune_threshold: 480
+      pers_high_prune_mult: 0.92
+      pers_high_prune_tag: pers_high_prune_bollinger_lowvol
+    ma:
+      long_period: 20
+      min_crossover_pct: 0.002
+      short_period: 6
+    macd:
+      fast_period: 5
+      signal_period: 3
+      slow_period: 15
+    retracement:
+      min_swing_pct: 0.2
+    rsi:
+      overbought_level: 58
+      oversold_level: 42
+      rsi_period: 7
+    stochastic:
+      bad_regime_overbought_delta: -5
+      bad_regime_oversold_delta: 5
+      d_period: 3
+      k_period: 8
+      mtf_bias_conf_mult: 0.92
+      mtf_bias_lookback: 20
+      mtf_bias_tag: mtf:counter_bias_20c_soft
+      overbought_level: 72
+      oversold_level: 28
+      proxy_bad_setup_prior_ret_threshold: 0.001
+      proxy_bad_setup_range_threshold: 0.015
+      proxy_conf_mult_bad_setup: 0.8
+      proxy_conf_mult_tight_rng: 0.92
+      proxy_conf_mult_vol_expand: 0.9
+      proxy_tight_range_threshold: 0.008
+      proxy_vol_z_threshold: 1.5
+      # Refinement 1 (exit-side light for stoch in bad + has_ref/upstream/mtf tag): mild SL tighten or TP boost. Soft only.
+      exit_sl_sympathy_mult: 0.93
+      exit_tp_sympathy_mult: 1.03
+      exit_sympathy_tag: exit_sympathy_stoch_bad
+      # Refinement 2 (broadened poor-ctx): milder thresholds/combo (prior/adverse/mq/hyp) so it captures real poor in bad.
+      # Extra cons + tag when triggered for stoch (layered on existing bad logic). Light for stochrsi.
+      poor_ctx_prior_threshold: 0.001
+      poor_ctx_adverse_threshold: 0.3
+      poor_ctx_mq_threshold: 0.55
+      poor_ctx_hyp_rr_threshold: 1.8
+      poor_ctx_size_mult: 0.90
+      poor_ctx_tag: poor_ctx_broadened_stoch
+      # Refinement #3 (quality filter to reduce noise in has_ref for stoch in bad): require stronger condition for full strength.
+      # e.g. has upstream/mtf AND (low mq or poor_ctx_broadened or sub-regime).
+      # Tier tags for audit: high_quality vs tier_2.
+      # Keep broader sympathy (milder cons) for basic tagged; strongest only on quality.
+      refinement_quality_mq_threshold: 0.50
+      refinement_quality_poor_ctx: true  # use the broadened poor as quality signal
+      refinement_high_quality_mult: 0.85
+      refinement_low_quality_mult: 0.95
+      high_quality_refinement_tag: high_quality_refinement_stoch_bad
+      low_quality_refinement_tag: refinement_quality_tier_2_stoch_bad
+      # Refinement #4 (light sub-regime differentiation for stoch): 5-10% stronger cons or extra tag when hmm 0 or bear_chop vs hmm 3 / low_vol_ranging.
+      # Uses existing layer_hmm_label / regime. Soft, config-driven. Light only for stoch (no complexity for others).
+      hmm0_extra_size_mult: 0.90
+      bear_chop_extra_cons: true
+      stronger_sympathy_hmm0_tag: stronger_sympathy_hmm0_stoch
+      bear_chop_extra_cons_tag: bear_chop_extra_cons_stoch
+    stochrsi:
+      d_period: 3
+      k_period: 5
+      overbought_level: 72
+      oversold_level: 28
+      rsi_period: 7
+      # Light consistency for stochrsi (poor-ctx and exit if volume).
+      poor_ctx_size_mult: 0.92
+      # Low_vol stochrsi symmetry pass (from user's May-Jun 2026 short slice: low_vol stochrsi 1t 0% -1.63, stochastic 3t 0% -2.60, macd 2t 0% -4.66 drags even in "safe" regime; plus bear_trend 0% disasters). Added light adverse/prior/pers proxies for low_vol_ranging stochrsi/stoch family (symmetric to bear_trend trend-trap strengthening). Conservative cons to protect low_vol quality when reversals fail. Re-run the short slice command with iter3 to test.
+      proxy_tight_range_threshold: 0.015
+      proxy_adverse_momentum_threshold: 0.002
+      proxy_prior_ret_threshold: 0.001
+      proxy_pers_high_threshold: 500
+      proxy_conf_mult_tight_rng: 0.92
+      proxy_conf_mult_adverse: 0.90
+      proxy_conf_mult_bad_setup: 0.92
+      proxy_conf_mult_pers_high: 0.93
+      upstream_tight_rng_stochrsi_tag: upstream_tight_rng_stochrsi_lowvol
+      upstream_adverse_stochrsi_tag: upstream_adverse_stochrsi_lowvol
+      upstream_bad_setup_stochrsi_tag: upstream_bad_setup_stochrsi_lowvol
+      upstream_pers_high_stochrsi_tag: upstream_pers_high_stochrsi_lowvol
+      poor_ctx_mq_threshold: 0.55
+      refinement_quality_mq_threshold: 0.50
+      poor_ctx_tag: poor_ctx_broadened_stochrsi
+      exit_sl_sympathy_mult: 0.94
+      exit_sympathy_tag: exit_sympathy_stochrsi_bad
+    # Phase 3 minimal: extend upstream proxy patterns (tight_rng/good_setup style) to rsi_mean_reversion
+    # for bad regimes (hmm 0/3, low_vol/bear/chop/ranging) and poor-ctx. Mild conf/size sympathy advisory only.
+    # Used by runner (and future IL auto_refine passthrough). No hard gates. Symmetric to macd/stoch.
+    # iter3 (2026-06-14): extended per analyze_2023_full low_vol_ranging.rsi_mean (87t vol drag -128.7 14.9%wr; hasr56 but size=1.0 reach issue; d+26) + 2023_iter2_synthesis + re-verify posts + 2023 224t (low_vol safe tagged reach). Add cons-side proxies (tight/adverse/prior/vol_z/pers) ~0.85 + hardened rap-guard (key in). Full symmetry + exit/poor_ctx/quality/pers. rap-guard sacred max_volume untouched.
+    rsi_mean_reversion:
+      proxy_tight_range_threshold: 0.022
+      proxy_good_setup_range_threshold: 0.03
+      proxy_prior_ret_threshold: 0.003
+      proxy_conf_mult_tight_rng: 1.06
+      proxy_conf_mult_good_setup: 1.05
+      proxy_bad_regime_boost: 1.06
+      proxy_marginal_bad_mult: 0.88
+      # Light extensions of key stoch refinements (#3 quality tiering + #1 exit-side sympathy) for rsi_mean_reversion.
+      # Focus on highest bad-regime volume "other" strat (per Other Active Strategies slices ~17-19 bad n).
+      # 100% soft/advisory, tiered has_ref, refinement_reasons tags for audit/IL/observability. Reversible.
+      # #3 Quality tiering (light): stronger sympathy only on high-quality (low mq or poor_ctx) in bad; milder for tier_2.
+      refinement_quality_mq_threshold: 0.50
+      refinement_quality_poor_ctx: true
+      # iter3 cons-side (analyze suggest): for the drag setups in low_vol (tight range + bad prior/adverse common in losers)
+      proxy_bad_setup_prior_ret_threshold: 0.001
+      proxy_conf_mult_bad_setup: 0.85
+      proxy_conf_mult_tight_rng_cons: 0.85
+      upstream_tight_rng_rsi_mean_tag: upstream_tight_rng_rsi_mean
+      upstream_bad_setup_rsi_mean_tag: upstream_bad_setup_rsi_mean
+      exit_sl_sympathy_mult: 0.93
+      exit_tp_sympathy_mult: 1.03
+      exit_sympathy_tag: exit_sympathy_rsi_mean_lowvol
+      poor_ctx_prior_threshold: 0.001
+      poor_ctx_adverse_threshold: 0.3
+      poor_ctx_mq_threshold: 0.55
+      poor_ctx_size_mult: 0.90
+      poor_ctx_tag: poor_ctx_broadened_rsi_mean_lowvol
+      refinement_high_quality_mult: 0.85
+      refinement_low_quality_mult: 0.95
+      high_quality_refinement_tag: high_quality_refinement_rsi_mean_lowvol
+      low_quality_refinement_tag: refinement_quality_tier_2_rsi_mean_lowvol
+      # pers prune for long low_vol drags if applicable
+      pers_high_prune_threshold: 480
+      pers_high_prune_mult: 0.93
+      pers_high_prune_tag: pers_high_prune_rsi_mean_lowvol
+    # iter3 (2026-06-14): low_vol_ranging.atr_squeeze_breakout full (added per analyze_2023_full suggest-next for low_vol atr vol8t -20.8 0%wr drag + 2023 224t + re-verifies tagged reach/low_vol safe; d+15.5 hasr5 in iter2 but size=1 reach issue). Matches bb/rsi symmetry: proxy_tight_range_threshold:0.015, proxy_conf_mults~0.85, upstream_tags, exit_sl_sympathy_mult:0.93, poor_ctx, refinement_quality_mq_threshold, pers_high_prune, rap-guard notes. Evidence: 2023_iter2_synthesis.md + re-verify posts + synthesis close. rap-guard: if atr_rap and key in (paper_richer_iter3); else neutral (max_volume basic atr section only, untouched sacred).
+    atr_squeeze_breakout:
+      proxy_tight_range_threshold: 0.015
+      proxy_bad_setup_prior_ret_threshold: 0.001
+      proxy_vol_z_threshold: 1.5
+      proxy_conf_mult_tight_rng: 0.85
+      proxy_conf_mult_bad_setup: 0.85
+      proxy_conf_mult_vol_expand: 0.90
+      upstream_tight_rng_atr_tag: upstream_tight_rng_atr
+      upstream_bad_setup_atr_tag: upstream_bad_setup_atr
+      upstream_vol_expand_atr_tag: upstream_vol_expand_atr
+      exit_sl_sympathy_mult: 0.93
+      exit_tp_sympathy_mult: 1.03
+      exit_sympathy_tag: exit_sympathy_atr_lowvol
+      poor_ctx_prior_threshold: 0.001
+      poor_ctx_adverse_threshold: 0.3
+      poor_ctx_mq_threshold: 0.55
+      poor_ctx_size_mult: 0.90
+      poor_ctx_tag: poor_ctx_broadened_atr_lowvol
+      refinement_quality_mq_threshold: 0.50
+      refinement_quality_poor_ctx: true
+      refinement_high_quality_mult: 0.85
+      refinement_low_quality_mult: 0.95
+      high_quality_refinement_tag: high_quality_refinement_atr_lowvol
+      low_quality_refinement_tag: refinement_quality_tier_2_atr_lowvol
+      pers_high_prune_threshold: 480
+      pers_high_prune_mult: 0.92
+      pers_high_prune_tag: pers_high_prune_atr_lowvol
+    # Generalized from 04.06 low_vol_ranging+stoch success (diagnosis 2026-06-11: high_vol_chaos stoch recurring 0wr/size=1.0 in vol;
+    # bear_trend stoch biggest lifts e.g. +23 d_pnl in 90d richer). Conservative defaults (tuned from 90d/180d/p4 enriched slices).
+    # Soft only. See plan.md Phase A. Sacred max_volume untouched (no these sections).
+    high_vol_chaos:
+      stochastic:
+        # Volume-first for low-n regime (per user 2026-06-14 realization + original 04.06.26 philosophy).
+        # Original success: first ensure *maximum trades* (wider territory via larger |bad_regime_*_delta| so more crossovers qualify as oversold/overbought in the regime), *then* dial back with soft proxies on the now-richer set of candidates.
+        # Current problem: high_vol_chaos has only ~17 total trades (vs 69 low_vol); stoch 10t but 0 has_ref on losers in the run. Low n = noisy stats for custom.
+        # Action: boost the generative side here first (larger deltas = more signals born), keep the dial-back (wild + base sympathy we added). Re-run will give richer data in this cell for the next iteration of diagnosis.
+        bad_regime_overbought_delta: -8
+        bad_regime_oversold_delta: 8
+        proxy_tight_range_threshold: 0.01
+        proxy_bad_setup_range_threshold: 0.02
+        proxy_bad_setup_prior_ret_threshold: 0.001
+        proxy_vol_z_threshold: 2.2
+        proxy_conf_mult_tight_rng: 0.93
+        proxy_conf_mult_bad_setup: 0.70
+        proxy_conf_mult_vol_expand: 0.85
+        # iter2 (2026-06-14 post verification sub + relaxed re-verify 135t/130t +1.2pp + 2024 rich97% ~392t/405 attach via every5): lowered bad_setup to 0.70 for stoch/stochrsi in hv/bc/bt.
+        # Evidence: bc/hv stoch ~25-29% WR despite tags (sub rec4); very_neg (102t/84 tagged): +77.31 tagged lift vs untagged drag; 2025 flips high_vol +25.3 PnL (hasr 0.9); relaxed modest net. 
+        # MQ guard (rich_mq<0.55 in hv/bc/bt + stoch/stochrsi): size_mult *=0.65, conf*=0.9, tag 'mq_guard_low_rich_{reg}_{strat}' (protect low qual in chaos/chop/trend w/o killing volume).
+        # prior/adverse: populate at birth in runners.py + export for visible very_neg buckets (prev NaN collapse).
+        # qc_mismatch sympathy + stochrsi/atr symmetry for chop. Expand coverage re-enrich 2025 w/ rich_2025 equivalents. All soft; max_volume.yaml sacred untouched. Re-verify + analyze --suggest-next.
+        mtf_bias_conf_mult: 0.90
+        # 2026-06-14 post verify sub (sacred 135t baseline + richer pairs): tune per suggest (bad_setup/mq guards) for low_mq/neg prior in high_vol (from deep sub dominant bad + new analyzer small n drags). Evidence: very_neg low_mq tagged lift strong but untagged drag in some; modest overall PnL. Conservative (volume first). Re-verify.
+        mtf_bias_lookback: 20
+        mtf_bias_tag: mtf:counter_bias_20c_soft
+        # Additional for wild chaos: momentum exhaustion (large adverse + high vol bad for stoch reversal).
+        proxy_wild_chaos_adverse_threshold: 0.003
+        proxy_wild_chaos_vol_z: 2.0
+        # Amplified 2026-06-14 for high_vol_chaos stoch (still net drag in slice, has_ref low in recent analysis). To replicate the magnitude of the low_vol_ranging stoch turnaround.
+        proxy_conf_mult_wild_chaos_stoch: 0.76
+        upstream_wild_chaos_stoch_tag: upstream_wild_chaos_stoch
+        exit_sl_sympathy_mult: 0.90
+        exit_tp_sympathy_mult: 1.04
+        exit_sympathy_tag: exit_sympathy_stoch_highvol
+        poor_ctx_prior_threshold: 0.001
+        poor_ctx_adverse_threshold: 0.3
+        poor_ctx_mq_threshold: 0.5
+        poor_ctx_hyp_rr_threshold: 1.7
+        poor_ctx_size_mult: 0.80
+        poor_ctx_tag: poor_ctx_broadened_stoch_highvol
+        refinement_quality_mq_threshold: 0.50
+        refinement_quality_poor_ctx: true
+        refinement_high_quality_mult: 0.86
+        refinement_low_quality_mult: 0.94
+        high_quality_refinement_tag: high_quality_refinement_stoch_highvol
+        low_quality_refinement_tag: refinement_quality_tier_2_stoch_highvol
+        # Hmm extras for high_vol (analog to hmm0).
+        hmm2_extra_size_mult: 0.90
+        high_vol_chaos_extra_cons: true
+        stronger_sympathy_hmm2_tag: stronger_sympathy_hmm2_stoch
+        # Base sympathy (added after 180d re-runs showed persistent 0 has_ref on high_vol stoch losers even with wild conditional; broad mild to increase tagged volume like original low_vol stoch).
+        high_vol_stoch_base_sympathy_mult: 0.86
+        high_vol_stoch_base_sympathy_tag: high_vol_stoch_base_sympathy
+        # Bucket-specific refinement (from dev-slice bucketing on the run's enriched, pre-Apr losers for high_vol stoch: prior p25~-0.0053, dominant negative bins, high pers, mq flat 0.5).
+        # Very neg prior bucket gets extra dial. This builds the ruleset in tags that then drives IL/empirical tables and has_ref measurement.
+        high_vol_stoch_very_neg_prior_mult: 0.90
+        # Updated 2026-06-14 post full multi-pass + deep analysis (2020-2025 + 2026 v2; 329 hv_stoch /270 tagged; 2025 richer vs sacred: high_vol_chaos regime +25.3 PnL (vs vol -6.1), 50% WR; 2021 183t/151 tagged):
+        # very_neg (102t/84 tagged): +77.31 tagged (vs +13.20 unt) — massive rescue. low_mq very_neg (88t/72): +48.5 tagged vs +10.9. Overall tagged +140.71.
+        # 2025 multi richer: bear_chop +12.2 (vs -6.4), high hasr 0.9+.
+        # Deep sub (prior x mq x pers x hmm on ~2.6k multi + v2): hv_stoch tagged lift strong (+176 tagged vs -83 unt); dominant bad still very_neg+low_mq+high_pers (n~89-93, tagged ~56%, lift +2.33 mean but untagged drag). high_pers very_neg (2021): 23t/15t +13.5 tagged.
+        # Dial: very_neg_prior tightened to 0.90 (from 0.92); add high_pers conditional extra (0.85-0.88 if pers>500 + very_neg/low_mq in high_vol stoch). Tags: very_neg_prior + wild_chaos_pers.
+        # Current (wild 0.76/base 0.86/tiers) + this performing; protect low_vol (different distrib, high tagged protection). Re-verify post (full 3-way + enrich + analyze --suggest-next).
+        # Evidence: subagent full groupby + lifts + 2025 analyzer regime flips + pers x prior.
+      stochrsi:
+        # Light for stochrsi in high_vol (consistent with low_vol, extend if data).
+        poor_ctx_size_mult: 0.90
+        poor_ctx_tag: poor_ctx_broadened_stochrsi_highvol
+        exit_sl_sympathy_mult: 0.95
+        exit_sympathy_tag: exit_sympathy_stochrsi_highvol
+      # Phase B light (symmetric to bear_trend): other weak cells (atr/ma/macd/rsi_mean) in high_vol_chaos.
+      atr_squeeze_breakout:
+        proxy_tight_range_threshold: 0.022
+        proxy_good_setup_range_threshold: 0.03
+        proxy_prior_ret_threshold: 0.003
+        proxy_conf_mult_tight_rng: 1.05
+        proxy_conf_mult_good_setup: 1.04
+        proxy_bad_regime_boost: 1.05
+        proxy_marginal_bad_mult: 0.89
+      ma:
+        long_period: 20
+        min_crossover_pct: 0.002
+        short_period: 6
+      # 2026-06-13: full rap for high_vol_chaos.macd per --suggest-next (flagged in full data for poor reach/performance).
+      # Full 04.06-style rap for macd in high_vol (proxies, conf, exit, poor_ctx, quality). Symmetric to stoch wild.
+      macd:
+        fast_period: 5
+        signal_period: 3
+        slow_period: 15
+        proxy_tight_range_threshold: 0.015
+        proxy_bad_setup_prior_ret_threshold: 0.001
+        proxy_vol_z_threshold: 2.0
+        # Amplified 2026-06-14 for high_vol_chaos macd (flagged in suggest runs).
+        proxy_conf_mult_tight_rng: 0.78
+        proxy_conf_mult_bad_setup: 0.82
+        proxy_conf_mult_vol_expand: 0.85
+        upstream_tight_rng_macd_tag: upstream_tight_rng_macd
+        upstream_bad_setup_macd_tag: upstream_bad_setup_macd
+        exit_sl_sympathy_mult: 0.90
+        exit_tp_sympathy_mult: 1.04
+        exit_sympathy_tag: exit_sympathy_macd_highvol
+        poor_ctx_prior_threshold: 0.001
+        poor_ctx_adverse_threshold: 0.003
+        poor_ctx_mq_threshold: 0.55
+        poor_ctx_size_mult: 0.80
+        poor_ctx_tag: poor_ctx_broadened_macd_highvol
+        refinement_quality_mq_threshold: 0.50
+        refinement_high_quality_mult: 0.80
+        refinement_tier_2_mult: 0.90
+        refinement_quality_tag: high_quality_refinement_macd_highvol
+        high_vol_chaos_extra_cons: true
+        high_vol_chaos_extra_cons_tag: high_vol_chaos_extra_cons_macd
+      rsi_mean_reversion:
+        proxy_tight_range_threshold: 0.022
+        proxy_good_setup_range_threshold: 0.03
+        proxy_prior_ret_threshold: 0.003
+        proxy_conf_mult_tight_rng: 1.05
+        proxy_conf_mult_good_setup: 1.04
+        proxy_bad_regime_boost: 1.05
+        proxy_marginal_bad_mult: 0.89
+    bear_chop:
+      macd:
+        # Robust for bear_chop (chop-specific proxies analogous to stoch in low_vol/HMM03).
+        # Evidence from 2026 window: macd -12 on 5t 0%WR in bear_chop.
+        # Tuned for chop: tight range bad for MACD crossover, counter bias.
+        fast_period: 5
+        signal_period: 3
+        slow_period: 15
+        proxy_chop_tight_range_threshold: 0.015
+        proxy_chop_counter_bias_threshold: 0.003
+        # Amplified 2026-06-14 per user feedback: to achieve similar regime-level flip as the original low_vol_ranging + stoch (which took the regime from ~-$180 negative to strong positive). Made more conservative for bear_chop macd (still net drag in current slice) to suppress more bad setups and improve outcomes on the ones that fire.
+        proxy_conf_mult_chop_tight_macd: 0.78
+        proxy_conf_mult_chop_counter_macd: 0.82
+        upstream_chop_tight_macd_tag: upstream_chop_tight_macd
+        upstream_chop_counter_macd_tag: upstream_chop_counter_macd
+        exit_sl_sympathy_mult: 0.90
+        exit_tp_sympathy_mult: 1.04
+        exit_sympathy_tag: exit_sympathy_macd_bearchop
+        poor_ctx_prior_threshold: 0.001
+        poor_ctx_adverse_threshold: 0.25
+        poor_ctx_mq_threshold: 0.52
+        poor_ctx_hyp_rr_threshold: 1.8
+        poor_ctx_size_mult: 0.82
+        poor_ctx_tag: poor_ctx_broadened_macd_bearchop
+        refinement_quality_mq_threshold: 0.50
+        refinement_quality_poor_ctx: true
+        refinement_high_quality_mult: 0.80
+        refinement_low_quality_mult: 0.90
+        high_quality_refinement_tag: high_quality_refinement_macd_bearchop
+        low_quality_refinement_tag: refinement_quality_tier_2_macd_bearchop
+        # iter3 (2026-06-14): extend per analyze_2023_full suggest for bear_chop.macd (vol6t -8.1; rich10t -11 still drag but hasr9; impact rec to visit). Additional low prior/vol_z/adverse proxy + pers if appl + full quality/exit already present. rap-guard: sacred max_volume untouched.
+        proxy_bad_setup_prior_ret_threshold: 0.001
+        proxy_vol_z_threshold: 1.8
+        proxy_conf_mult_bad_setup: 0.85
+        proxy_conf_mult_tight_rng: 0.85
+        upstream_bear_chop_poor_prior_macd_tag: upstream_bear_chop_poor_prior_macd
+      atr_squeeze_breakout:
+        # Robust for bear_chop (chop-specific for ATR).
+        # Evidence: atr -3.3 on 2t 0%WR in bear_chop.
+        # Tuned for chop: low squeeze in chop bad for breakout strength, range contraction bad.
+        atr_period: 14
+        squeeze_threshold: 0.8
+        proxy_chop_low_squeeze_threshold: 0.6
+        proxy_chop_range_contraction_threshold: 0.015
+        # Amplified 2026-06-14 to drive regime-level positive like the original low_vol stoch fix. More aggressive for the remaining bear_chop atr drag.
+        proxy_conf_mult_chop_low_squeeze_atr: 0.78
+        proxy_conf_mult_chop_contraction_atr: 0.82
+        upstream_chop_low_squeeze_atr_tag: upstream_chop_low_squeeze_atr
+        upstream_chop_contraction_atr_tag: upstream_chop_contraction_atr
+        exit_sl_sympathy_mult: 0.90
+        exit_tp_sympathy_mult: 1.04
+        exit_sympathy_tag: exit_sympathy_atr_bearchop
+        poor_ctx_prior_threshold: 0.001
+        poor_ctx_adverse_threshold: 0.25
+        poor_ctx_mq_threshold: 0.52
+        poor_ctx_hyp_rr_threshold: 1.8
+        poor_ctx_size_mult: 0.82
+        poor_ctx_tag: poor_ctx_broadened_atr_bearchop
+        refinement_quality_mq_threshold: 0.50
+        refinement_quality_poor_ctx: true
+        refinement_high_quality_mult: 0.80
+        refinement_low_quality_mult: 0.90
+        high_quality_refinement_tag: high_quality_refinement_atr_bearchop
+        low_quality_refinement_tag: refinement_quality_tier_2_atr_bearchop
+      stochrsi:
+        # Added 2026-06-14 per analyzer_multi (top impact bear_chop stochrsi: vol 3t -7.8 0%WR; richer n=2 d_pnl +9.1, size 0.56, hasr 2).
+        # Chop-specific (tight range + counter bias bad for stochrsi mean-rev in chop; symmetric to macd/atr we already had).
+        # Evidence from multi-pass (2021+ etc bear_chop): high tagging reach (380/452 tagged core), but stochrsi sub-cell still drag in small windows.
+        # Soft upstream at birth + rap sympathy + quality. Conservative for volume.
+        d_period: 3
+        k_period: 5
+        proxy_chop_tight_range_threshold: 0.015
+        proxy_chop_counter_bias_threshold: 0.003
+        proxy_conf_mult_chop_tight_stochrsi: 0.82
+        proxy_conf_mult_chop_counter_stochrsi: 0.85
+        upstream_chop_tight_stochrsi_tag: upstream_chop_tight_stochrsi
+        upstream_chop_counter_stochrsi_tag: upstream_chop_counter_stochrsi
+        exit_sl_sympathy_mult: 0.92
+        exit_tp_sympathy_mult: 1.03
+        exit_sympathy_tag: exit_sympathy_stochrsi_bearchop
+        poor_ctx_prior_threshold: 0.001
+        poor_ctx_adverse_threshold: 0.25
+        poor_ctx_mq_threshold: 0.52
+        poor_ctx_size_mult: 0.85
+        poor_ctx_tag: poor_ctx_broadened_stochrsi_bearchop
+        refinement_quality_mq_threshold: 0.50
+        refinement_quality_poor_ctx: true
+        refinement_high_quality_mult: 0.82
+        refinement_low_quality_mult: 0.92
+        high_quality_refinement_tag: high_quality_refinement_stochrsi_bearchop
+        low_quality_refinement_tag: refinement_quality_tier_2_stochrsi_bearchop
+    bear_trend:
+      stochastic:
+        # Bear trend: trend-trap / counter bias emphasis (mtf stronger); reversal setups in trend often poor for stoch.
+        bad_regime_overbought_delta: -4
+        bad_regime_oversold_delta: 4
+        proxy_tight_range_threshold: 0.009
+        proxy_bad_setup_range_threshold: 0.016
+        proxy_bad_setup_prior_ret_threshold: 0.0015
+        proxy_vol_z_threshold: 1.8
+        proxy_conf_mult_tight_rng: 0.92
+        proxy_conf_mult_bad_setup: 0.86
+        proxy_conf_mult_vol_expand: 0.89
+        mtf_bias_conf_mult: 0.90
+        mtf_bias_lookback: 25
+        mtf_bias_tag: mtf:counter_bias_25c_soft
+        exit_sl_sympathy_mult: 0.94
+        exit_tp_sympathy_mult: 1.02
+        exit_sympathy_tag: exit_sympathy_stoch_beartrend
+        poor_ctx_prior_threshold: 0.001
+        poor_ctx_adverse_threshold: 0.25
+        poor_ctx_mq_threshold: 0.52
+        poor_ctx_hyp_rr_threshold: 1.9
+        poor_ctx_size_mult: 0.89
+        poor_ctx_tag: poor_ctx_broadened_stoch_beartrend
+        refinement_quality_mq_threshold: 0.50
+        refinement_quality_poor_ctx: true
+        refinement_high_quality_mult: 0.87
+        refinement_low_quality_mult: 0.95
+        high_quality_refinement_tag: high_quality_refinement_stoch_beartrend
+        low_quality_refinement_tag: refinement_quality_tier_2_stoch_beartrend
+        # iter3 (2026-06-14): per analyze_2023_full suggest-next bear_trend.stochastic (vol2t -5.2 0%wr; rich7t +11.8 57%wr d+17 but reach0 in slice; generalize low_vol stoch proxy pattern). Keep existing iter2, added proxy/adverse/pers notes for continuity. rap-guard sacred max_volume untouched.
+      macd:
+        # Volume-first + custom for bear_trend macd (from the exact run table posted: 4t -10.50 PnL 0% WR, cancelling the +14.28 from stoch making the regime -0.31 overall).
+        # Enriched on this run losers: prior ~ +0.0008, mq=0.5 .
+        # Poor/small momentum setups bad for MACD in bear trend (symmetric to bear_chop custom we did).
+        # Soft, rap driven, to clean the regime when stoch is already contributing positively.
+        # Note on volume: bear_trend total only 17t. The macd cell has almost no volume. We keep the dial (poor_momentum cons), but also ensure the generation side is not overly restrictive for this pair.
+        proxy_conf_mult_bear_trend_macd: 0.82
+        upstream_bear_trend_poor_momentum_macd_tag: upstream_bear_trend_poor_momentum_macd
+        poor_ctx_mq_threshold: 0.52
+        poor_ctx_size_mult: 0.85
+        poor_ctx_tag: poor_ctx_broadened_macd_beartrend
+        exit_sl_sympathy_mult: 0.90
+        exit_tp_sympathy_mult: 1.03
+        exit_sympathy_tag: exit_sympathy_macd_beartrend
+        # Permissive side for this low-volume cell (smaller min crossover to generate more candidates in bear_trend, then dial the bad ones).
+        min_crossover_pct: 0.0015   # vs default 0.003 — volume boost first, per 04.06 philosophy
+        # iter3 (2026-06-14): extend per analyze_2023_full bear_trend.macd (vol5t -5.5; rich3t +7.2 67% d+12.7; low reach in some). Add tight/adverse/prior/vol_z proxy blocks + quality/pers per low_vol stoch symmetry (on top of existing poor_momentum). Use rap.get in runners. rap-guard: sacred max_volume untouched.
+        proxy_tight_range_threshold: 0.015
+        proxy_bad_setup_prior_ret_threshold: 0.001
+        proxy_vol_z_threshold: 2.0
+        proxy_conf_mult_tight_rng: 0.85
+        proxy_conf_mult_bad_setup: 0.85
+        upstream_tight_rng_macd_tag: upstream_tight_rng_macd
+        upstream_bad_setup_macd_tag: upstream_bad_setup_macd
+        refinement_quality_mq_threshold: 0.50
+        refinement_high_quality_mult: 0.85
+        refinement_tier_2_mult: 0.93
+        refinement_quality_tag: high_quality_refinement_macd_beartrend
+        poor_ctx_prior_threshold: 0.001
+        poor_ctx_adverse_threshold: 0.003
+        poor_ctx_hyp_rr_threshold: 1.9
+        pers_high_prune_threshold: 480
+        pers_high_prune_mult: 0.92
+        pers_high_prune_tag: pers_high_prune_macd_beartrend
+      stochrsi:
+        # Updated from user's May-Jun 2026 short slice (bear_trend stochrsi 4t 0% -53.38, plus stoch 2t -18.71, macd 3t -69.36 – acute 0% WR on reversals in recent trend). Amplified trend-trap proxies (lower conf mults on adverse/prior, added pers_high prune) for bear_trend stochrsi/stoch/macd family. More conservative to suppress failing mean-reversion in strong trend moves. Light wild chaos for high_vol stochrsi (from 1t 0% drags).
+        poor_ctx_size_mult: 0.91
+        poor_ctx_tag: poor_ctx_broadened_stochrsi_beartrend
+        exit_sl_sympathy_mult: 0.95
+        exit_sympathy_tag: exit_sympathy_stochrsi_beartrend
+        proxy_tight_range_threshold: 0.012
+        proxy_adverse_momentum_threshold: 0.0025
+        proxy_prior_ret_threshold: 0.0015
+        proxy_pers_high_threshold: 400
+        proxy_conf_mult_tight_rng: 0.88
+        proxy_conf_mult_adverse: 0.82
+        proxy_conf_mult_bad_setup: 0.85
+        proxy_conf_mult_pers_high: 0.90
+        upstream_tight_rng_stochrsi_tag: upstream_tight_rng_stochrsi_beartrend
+        upstream_adverse_stochrsi_tag: upstream_adverse_stochrsi_beartrend
+        upstream_bad_setup_stochrsi_tag: upstream_bad_setup_stochrsi_beartrend
+        upstream_pers_high_stochrsi_tag: upstream_pers_high_stochrsi_beartrend
+        refinement_quality_mq_threshold: 0.50
+        poor_ctx_mq_threshold: 0.52
+      retracement:
+        # Added for low_vol retracement straggler (vol positive but rich 0n or drag in re-verify; low reach in smarter).
+        # Gentle: tight range/poor prior bad for retracement setups in low_vol. Soft cons + tag.
+        proxy_tight_range_threshold: 0.02
+        proxy_prior_ret_threshold: 0.002
+        proxy_conf_mult_tight_rng: 0.90
+        proxy_conf_mult_bad_setup: 0.88
+        upstream_tight_rng_retracement_tag: upstream_tight_rng_retracement
+        upstream_bad_setup_retracement_tag: upstream_bad_setup_retracement
+        poor_ctx_size_mult: 0.92
+        poor_ctx_tag: poor_ctx_broadened_retracement_lowvol
+      # Phase B light (per plan + diagnosis "all weak cells"): extensions for other strats (atr, ma, macd, rsi_mean) in bear_trend.
+      # Soft, advisory, rap-driven. Same guard pattern in runners for sacred safety.
+      # 2026-06-14: added full macd rap per post-fix --suggest-next (bear_trend + macd had big d_pnl lift +15.51 but size>1, low reach).
+      atr_squeeze_breakout:
+        proxy_tight_range_threshold: 0.022
+        proxy_good_setup_range_threshold: 0.03
+        proxy_prior_ret_threshold: 0.003
+        proxy_conf_mult_tight_rng: 1.05
+        proxy_conf_mult_good_setup: 1.04
+        proxy_bad_regime_boost: 1.05
+        proxy_marginal_bad_mult: 0.89
+      ma:
+        long_period: 20
+        min_crossover_pct: 0.002
+        short_period: 6
+      macd:
+        fast_period: 5
+        signal_period: 3
+        slow_period: 15
+        proxy_tight_range_threshold: 0.015
+        proxy_bad_setup_prior_ret_threshold: 0.001
+        proxy_vol_z_threshold: 2.0
+        proxy_conf_mult_tight_rng: 0.92
+        proxy_conf_mult_bad_setup: 0.85
+        proxy_conf_mult_vol_expand: 0.88
+        upstream_tight_rng_macd_tag: upstream_tight_rng_macd
+        upstream_bad_setup_macd_tag: upstream_bad_setup_macd
+        exit_sl_sympathy_mult: 0.93
+        exit_tp_sympathy_mult: 1.03
+        exit_sympathy_tag: exit_sympathy_macd_beartrend
+        poor_ctx_prior_threshold: 0.001
+        poor_ctx_adverse_threshold: 0.003
+        poor_ctx_mq_threshold: 0.55
+        poor_ctx_size_mult: 0.88
+        poor_ctx_tag: poor_ctx_broadened_macd_beartrend
+        refinement_quality_mq_threshold: 0.50
+        refinement_high_quality_mult: 0.85
+        refinement_tier_2_mult: 0.93
+        refinement_quality_tag: high_quality_refinement_macd_beartrend
+      rsi_mean_reversion:
+        proxy_tight_range_threshold: 0.022
+        proxy_good_setup_range_threshold: 0.03
+        proxy_prior_ret_threshold: 0.003
+        proxy_conf_mult_tight_rng: 1.05
+        proxy_conf_mult_good_setup: 1.04
+        proxy_bad_regime_boost: 1.05
+        proxy_marginal_bad_mult: 0.89
+      refinement_high_quality_mult: 0.90
+      refinement_low_quality_mult: 0.96
+      high_quality_refinement_tag: high_quality_refinement_rsi_mean_bad
+      low_quality_refinement_tag: refinement_quality_tier_2_rsi_mean_bad
+      # #1 Exit-side sympathy (light): mild SL tighten / TP boost when bad + has_ref (upstream_*/auto_refine tags from runner).
+      exit_sl_sympathy_mult: 0.94
+      exit_tp_sympathy_mult: 1.02
+      exit_sympathy_tag: exit_sympathy_rsi_mean_bad
+    # Phase 3 light (deliberately lighter than rsi_mean): extend upstream proxy patterns for ma + atr_squeeze_breakout in bad (hmm 0/3 / low_vol/bear/chop) + poor-ctx.
+    # Mild sympathy + refinement_reasons for IL audit only. No heavy logic. Soft/advisory.
+    ma:
+      proxy_marginal_bad_mult: 0.92
+      proxy_require_stronger_confirmation: true
+      proxy_good_in_bad_lift: 1.04
+      # Light extension (June 2026, following rsi_mean pattern; ma bad-vol 13-17 > atr). #3 quality tier + #1 exit sympathy (light).
+      # Only on bad + upstream/poor tags. Soft, tags for audit. (atr volume too low — recs only, see PLAN Item 3.)
+      refinement_quality_mq_threshold: 0.50
+      refinement_quality_poor_ctx: true
+      refinement_high_quality_mult: 0.92
+      refinement_low_quality_mult: 0.97
+      high_quality_refinement_tag: high_quality_refinement_ma_bad
+      low_quality_refinement_tag: refinement_quality_tier_2_ma_bad
+      exit_sl_sympathy_mult: 0.95
+      exit_tp_sympathy_mult: 1.01
+      exit_sympathy_tag: exit_sympathy_ma_bad
+    atr_squeeze_breakout:
+      proxy_marginal_bad_mult: 0.90
+      proxy_require_stronger_confirmation: true
+      proxy_good_in_bad_lift: 1.05
+      # Volume too low (bad n~4 consistent in 132t/119t slices) for confident #3/#1 light ext. Recs only (see PLAN "Refinement Campaign Summary" and Item 3). Existing Phase 3 upstream + shared IL retained.
+      # iter3 note: low_vol atr (vol8t -20.8 0%wr; rich5t d+15.5 hasr5) covered via added low_vol_ranging.atr section above + runner low_vol proxy (analyze suggest). No change here.
+regime_strategy_allocation:
+  bear_chop:
+    enabled_strategies:
+    - ma
+    - rsi
+    - stochastic
+    - stochrsi
+    - macd
+    - retracement
+    - bollinger_bands
+    max_exposure_multiplier: 1.0
+    weights:
+      bollinger_bands: 0.15
+      ma: 0.15
+      macd: 0.15
+      retracement: 0.1
+      rsi: 0.15
+      stochastic: 0.15
+      stochrsi: 0.15
+  default:
+    enabled_strategies:
+    - ma
+    - rsi
+    - stochastic
+    - stochrsi
+    - macd
+    - retracement
+    - bollinger_bands
+    max_exposure_multiplier: 1.0
+    weights:
+      bollinger_bands: 0.15
+      ma: 0.15
+      macd: 0.15
+      retracement: 0.1
+      rsi: 0.15
+      stochastic: 0.15
+      stochrsi: 0.15
+  low_vol_ranging:
+    enabled_strategies:
+    - ma
+    - rsi
+    - stochastic
+    - stochrsi
+    - macd
+    - retracement
+    - bollinger_bands
+    max_exposure_multiplier: 1.0
+    weights:
+      bollinger_bands: 0.15
+      ma: 0.15
+      macd: 0.15
+      retracement: 0.1
+      rsi: 0.15
+      stochastic: 0.15
+      stochrsi: 0.15
+regime_strategy_blacklist: {}
+retracement_min_swing_pct: 0.3
+risk_percentage: 1.0
+rsi_period: 8
+safety_rails:
+  cooldown_after_force_close_hours: 0
+  cooldown_after_ladder_hours: 0
+  enabled: true
+  max_dd_per_trade_pct: -0.2
+short_period: 8
+signal_cooldown_minutes: 0
+smc_confluence:
+  enabled: false
+smc_filters:
+  enabled: false
+stochastic_overbought_level: 75
+stochastic_oversold_level: 25
+stochrsi_d_period: 3
+stochrsi_k_period: 7
+stochrsi_overbought_level: 75
+stochrsi_oversold_level: 25
+stochrsi_rsi_period: 10
+strategy_signal_interval: 10
+use_mock_connector: true
+use_public_only: true
+use_regime_adaptation: true
+use_websocket: true
+watchlist:
+- BTC/USDT
+- ETH/USDT
+- SOL/USDT

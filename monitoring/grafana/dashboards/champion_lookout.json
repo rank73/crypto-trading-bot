@@ -1,0 +1,211 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [
+    {
+      "title": "Paper Soak Overview",
+      "type": "link",
+      "url": "/d/paper-soak-overview/paper-soak-overview"
+    }
+  ],
+  "panels": [
+    {
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "green", "value": 1 }
+            ]
+          },
+          "mappings": [
+            { "options": { "0": { "text": "UNHEALTHY" }, "1": { "text": "HEALTHY" } }, "type": "value" }
+          ]
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 6, "x": 0, "y": 0 },
+      "id": 1,
+      "options": { "colorMode": "background", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "targets": [
+        { "expr": "champion_signal_watcher_healthy{arm=~\"$champion_arm\"}", "refId": "A" }
+      ],
+      "title": "Signal Watcher Health",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
+      "gridPos": { "h": 5, "w": 6, "x": 6, "y": 0 },
+      "id": 2,
+      "options": { "colorMode": "value", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "targets": [
+        { "expr": "champion_signal_watcher_last_signal_age_seconds{arm=~\"$champion_arm\"}", "refId": "A" }
+      ],
+      "title": "Last Signal Age",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "gridPos": { "h": 5, "w": 6, "x": 12, "y": 0 },
+      "id": 3,
+      "options": { "colorMode": "value", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "targets": [
+        { "expr": "lookout_streams_alive{arm=~\"$champion_arm\"}", "legendFormat": "alive", "refId": "A" },
+        { "expr": "lookout_streams_total{arm=~\"$champion_arm\"}", "legendFormat": "total", "refId": "B" }
+      ],
+      "title": "Lookout Streams Alive / Total",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "soak-api" },
+      "fieldConfig": { "defaults": { "custom": { "align": "auto" } }, "overrides": [] },
+      "gridPos": { "h": 5, "w": 6, "x": 18, "y": 0 },
+      "id": 4,
+      "options": { "showHeader": true, "cellHeight": "sm" },
+      "targets": [
+        {
+          "columns": [
+            { "selector": "watched_file", "text": "Watching", "type": "string" },
+            { "selector": "expected_file", "text": "Expected", "type": "string" },
+            { "selector": "reasons", "text": "Reasons", "type": "string" }
+          ],
+          "format": "table",
+          "parser": "backend",
+          "refId": "A",
+          "root_selector": "$",
+          "source": "url",
+          "type": "json",
+          "url": "http://host.docker.internal:9101/api/lookout/watcher",
+          "url_options": { "method": "GET" }
+        }
+      ],
+      "title": "Watcher Path",
+      "type": "table"
+    },
+    {
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "soak-api" },
+      "fieldConfig": { "defaults": { "custom": { "align": "auto" } }, "overrides": [] },
+      "gridPos": { "h": 10, "w": 12, "x": 0, "y": 5 },
+      "id": 5,
+      "options": { "showHeader": true, "cellHeight": "sm" },
+      "targets": [
+        {
+          "columns": [
+            { "selector": "stream", "text": "Stream", "type": "string" },
+            { "selector": "alive", "text": "Alive", "type": "number" },
+            { "selector": "pid", "text": "PID", "type": "number" },
+            { "selector": "mode", "text": "Mode", "type": "string" },
+            { "selector": "updated_at", "text": "Updated", "type": "string" }
+          ],
+          "format": "table",
+          "parser": "backend",
+          "refId": "A",
+          "root_selector": "$",
+          "source": "url",
+          "type": "json",
+          "url": "http://host.docker.internal:9101/api/lookout/streams",
+          "url_options": { "method": "GET" }
+        }
+      ],
+      "title": "Lookout Streams",
+      "type": "table"
+    },
+    {
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "soak-api" },
+      "fieldConfig": {
+        "defaults": { "custom": { "align": "auto" } },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "price" }, "properties": [{ "id": "unit", "value": "currencyUSD" }] }
+        ]
+      },
+      "gridPos": { "h": 10, "w": 12, "x": 12, "y": 5 },
+      "id": 6,
+      "options": { "showHeader": true, "cellHeight": "sm" },
+      "targets": [
+        {
+          "columns": [
+            { "selector": "event_time", "text": "Time", "type": "string" },
+            { "selector": "side", "text": "Side", "type": "string" },
+            { "selector": "symbol", "text": "Symbol", "type": "string" },
+            { "selector": "price", "text": "Price", "type": "number" },
+            { "selector": "confidence", "text": "Conf", "type": "number" },
+            { "selector": "regime", "text": "Regime", "type": "string" },
+            { "selector": "strategy", "text": "Strategy", "type": "string" },
+            { "selector": "stop_loss", "text": "SL", "type": "number" },
+            { "selector": "take_profit", "text": "TP", "type": "number" }
+          ],
+          "format": "table",
+          "parser": "backend",
+          "refId": "A",
+          "root_selector": "$",
+          "source": "url",
+          "type": "json",
+          "url": "http://host.docker.internal:9101/api/lookout/signals?limit=50&since_soak=1",
+          "url_options": { "method": "GET" }
+        }
+      ],
+      "title": "Recent Signals (session)",
+      "type": "table"
+    },
+    {
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "soak-api" },
+      "fieldConfig": { "defaults": { "custom": { "align": "auto" } }, "overrides": [] },
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 15 },
+      "id": 7,
+      "options": { "showHeader": true, "cellHeight": "sm" },
+      "targets": [
+        {
+          "columns": [
+            { "selector": "logged_at", "text": "Logged", "type": "string" },
+            { "selector": "code", "text": "Code", "type": "string" },
+            { "selector": "severity", "text": "Severity", "type": "string" },
+            { "selector": "regime", "text": "Regime", "type": "string" },
+            { "selector": "side", "text": "Side", "type": "string" },
+            { "selector": "strategy", "text": "Strategy", "type": "string" },
+            { "selector": "confidence", "text": "Conf", "type": "number" }
+          ],
+          "format": "table",
+          "parser": "backend",
+          "refId": "A",
+          "root_selector": "$",
+          "source": "url",
+          "type": "json",
+          "url": "http://host.docker.internal:9101/api/lookout/inconsistencies?limit=50",
+          "url_options": { "method": "GET" }
+        }
+      ],
+      "title": "Signal Inconsistencies",
+      "type": "table"
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "tags": ["paper-soak", "lookout", "champion"],
+  "templating": {
+    "list": [
+      {
+        "current": { "text": "champion_bc72h_progress_dynamic", "value": "champion_bc72h_progress_dynamic" },
+        "datasource": { "type": "prometheus", "uid": "Prometheus" },
+        "definition": "label_values(champion_equity, arm)",
+        "includeAll": false,
+        "label": "Champion arm",
+        "name": "champion_arm",
+        "query": { "query": "label_values(champion_equity, arm)", "refId": "A" },
+        "refresh": 2,
+        "type": "query"
+      }
+    ]
+  },
+  "time": { "from": "now-6h", "to": "now" },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Champion Lookout & Signal Watcher",
+  "uid": "champion-lookout",
+  "version": 1
+}

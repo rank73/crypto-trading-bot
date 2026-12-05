@@ -1,0 +1,251 @@
+# Simplification ablation S1 — no intelligence layer
+# Base: paper_richer_iter1.yaml (S0 reference)
+# Change: intelligence_layer.enabled=false, dynamic_ensemble.enabled=false
+# Hypothesis: IL may double-penalize tagged trades; test native runners without IL overlay.
+# Shadow/parity/observability disabled for clean simplification comparison.
+
+anti_martingale_lite:
+  enabled: false
+backtest_detailed_export: true
+balance: 10000
+enable_shadow_mode: false
+confidence_thresholds_legacy:
+  default: 0.05
+  low_vol_ranging: 0.05
+cooldowns:
+  default: 0
+  low_vol_ranging: 0
+d_period: 3
+dca_ladder:
+  enabled: false
+enable_rich_observability: false
+enable_live_hmm_regime: true
+live_hmm_refresh_bars: 1000
+enable_backtester_parity_mode: false
+enable_execution_helpers_parity: false
+exit_on_opposite_signal: false
+fee_rate: 0.001
+initial_balance: 10000
+intelligence_layer:
+  dynamic_ensemble:
+    enabled: false
+    mode: table_rich
+  empirical_tables_path: logs/empirical_intelligence_tables/broad_fixed_min8_recency_targeted_shortpers_iter1_202606/empirical_intelligence_tables.json
+  enabled: false
+  mode: empirical_v1
+  rich_state_parquet: logs/rich_historical_large_fixed/rich_state_2026_2025-01-01_2026-06-06_every2.parquet
+k_period: 10
+kelly_position_sizing:
+  max_position_pct: 30.0
+  min_position_pct: 0.2
+long_period: 30
+macd_fast_period: 8
+macd_signal_period: 5
+macd_slow_period: 21
+market_data_interval: 60
+max_concurrent_positions: 50
+max_drawdown_pct: 20.0
+max_position_value_usdt: 5000.0
+max_total_exposure: 50000
+min_crossover_pct: 0.003
+mode: paper
+overbought_level: 60
+oversold_level: 40
+position_sizing:
+  max_risk_pct: 0.05
+  min_position_value_usdt: 20.0
+  min_risk_pct: 0.01
+regime_adaptive_params:
+  low_vol_ranging:
+    bollinger_bands:
+      bb_period: 12
+      bb_std_dev: 1.5
+    ma:
+      proxy_marginal_bad_mult: 0.92
+      proxy_require_stronger_confirmation: true
+      proxy_good_in_bad_lift: 1.04
+      refinement_quality_mq_threshold: 0.5
+      refinement_quality_poor_ctx: true
+      refinement_high_quality_mult: 0.92
+      refinement_low_quality_mult: 0.97
+      high_quality_refinement_tag: high_quality_refinement_ma_bad
+      low_quality_refinement_tag: refinement_quality_tier_2_ma_bad
+      exit_sl_sympathy_mult: 0.95
+      exit_tp_sympathy_mult: 1.01
+      exit_sympathy_tag: exit_sympathy_ma_bad
+    macd:
+      fast_period: 5
+      signal_period: 3
+      slow_period: 15
+    retracement:
+      min_swing_pct: 0.2
+    rsi:
+      overbought_level: 58
+      oversold_level: 42
+      rsi_period: 7
+    stochastic:
+      bad_regime_overbought_delta: -5
+      bad_regime_oversold_delta: 5
+      d_period: 3
+      k_period: 8
+      mtf_bias_conf_mult: 0.92
+      mtf_bias_lookback: 20
+      mtf_bias_tag: mtf:counter_bias_20c_soft
+      overbought_level: 72
+      oversold_level: 28
+      proxy_bad_setup_prior_ret_threshold: 0.001
+      proxy_bad_setup_range_threshold: 0.015
+      proxy_conf_mult_bad_setup: 0.8
+      proxy_conf_mult_tight_rng: 0.92
+      proxy_conf_mult_vol_expand: 0.9
+      proxy_tight_range_threshold: 0.008
+      proxy_vol_z_threshold: 1.5
+      exit_sl_sympathy_mult: 0.93
+      exit_tp_sympathy_mult: 1.03
+      exit_sympathy_tag: exit_sympathy_stoch_bad
+      poor_ctx_prior_threshold: 0.001
+      poor_ctx_adverse_threshold: 0.3
+      poor_ctx_mq_threshold: 0.55
+      poor_ctx_hyp_rr_threshold: 1.8
+      poor_ctx_size_mult: 0.9
+      poor_ctx_tag: poor_ctx_broadened_stoch
+      refinement_quality_mq_threshold: 0.5
+      refinement_quality_poor_ctx: true
+      refinement_high_quality_mult: 0.85
+      refinement_low_quality_mult: 0.95
+      high_quality_refinement_tag: high_quality_refinement_stoch_bad
+      low_quality_refinement_tag: refinement_quality_tier_2_stoch_bad
+      hmm0_extra_size_mult: 0.9
+      bear_chop_extra_cons: true
+      stronger_sympathy_hmm0_tag: stronger_sympathy_hmm0_stoch
+      bear_chop_extra_cons_tag: bear_chop_extra_cons_stoch
+    stochrsi:
+      d_period: 3
+      k_period: 5
+      overbought_level: 72
+      oversold_level: 28
+      rsi_period: 7
+      poor_ctx_size_mult: 0.92
+      poor_ctx_tag: poor_ctx_broadened_stochrsi
+      exit_sl_sympathy_mult: 0.94
+      exit_sympathy_tag: exit_sympathy_stochrsi_bad
+    rsi_mean_reversion:
+      proxy_tight_range_threshold: 0.022
+      proxy_good_setup_range_threshold: 0.03
+      proxy_prior_ret_threshold: 0.003
+      proxy_conf_mult_tight_rng: 1.06
+      proxy_conf_mult_good_setup: 1.05
+      proxy_bad_regime_boost: 1.06
+      proxy_marginal_bad_mult: 0.88
+      refinement_quality_mq_threshold: 0.5
+      refinement_quality_poor_ctx: true
+      refinement_high_quality_mult: 0.9
+      refinement_low_quality_mult: 0.96
+      high_quality_refinement_tag: high_quality_refinement_rsi_mean_bad
+      low_quality_refinement_tag: refinement_quality_tier_2_rsi_mean_bad
+      exit_sl_sympathy_mult: 0.94
+      exit_tp_sympathy_mult: 1.02
+      exit_sympathy_tag: exit_sympathy_rsi_mean_bad
+    atr_squeeze_breakout:
+      proxy_marginal_bad_mult: 0.9
+      proxy_require_stronger_confirmation: true
+      proxy_good_in_bad_lift: 1.05
+regime_strategy_allocation:
+  bear_chop:
+    enabled_strategies:
+    - ma
+    - rsi
+    - stochastic
+    - stochrsi
+    - macd
+    - retracement
+    - bollinger_bands
+    max_exposure_multiplier: 1.0
+    weights:
+      bollinger_bands: 0.15
+      ma: 0.15
+      macd: 0.15
+      retracement: 0.1
+      rsi: 0.15
+      stochastic: 0.15
+      stochrsi: 0.15
+  default:
+    enabled_strategies:
+    - ma
+    - rsi
+    - stochastic
+    - stochrsi
+    - macd
+    - retracement
+    - bollinger_bands
+    max_exposure_multiplier: 1.0
+    weights:
+      bollinger_bands: 0.15
+      ma: 0.15
+      macd: 0.15
+      retracement: 0.1
+      rsi: 0.15
+      stochastic: 0.15
+      stochrsi: 0.15
+  low_vol_ranging:
+    enabled_strategies:
+    - ma
+    - rsi
+    - stochastic
+    - stochrsi
+    - macd
+    - retracement
+    - bollinger_bands
+    max_exposure_multiplier: 1.0
+    weights:
+      bollinger_bands: 0.15
+      ma: 0.15
+      macd: 0.15
+      retracement: 0.1
+      rsi: 0.15
+      stochastic: 0.15
+      stochrsi: 0.15
+regime_strategy_blacklist: {}
+retracement_min_swing_pct: 0.3
+risk_percentage: 1.0
+rsi_period: 8
+safety_rails:
+  cooldown_after_force_close_hours: 0
+  cooldown_after_ladder_hours: 0
+  enabled: true
+  max_dd_per_trade_pct: -0.2
+short_period: 8
+signal_cooldown_minutes: 0
+smc_confluence:
+  enabled: false
+smc_filters:
+  enabled: false
+stochastic_overbought_level: 75
+stochastic_oversold_level: 25
+stochrsi_d_period: 3
+stochrsi_k_period: 7
+stochrsi_overbought_level: 75
+stochrsi_oversold_level: 25
+stochrsi_rsi_period: 10
+strategy_signal_interval: 10
+use_mock_connector: true
+use_public_only: true
+use_regime_adaptation: true
+use_websocket: true
+watchlist:
+- BTC/USDT
+- ETH/USDT
+- SOL/USDT
+signal_filtering:
+  confidence_thresholds:
+    bear_chop: 0.5
+    bear_trend: 0.25
+    high_vol_chaos: 0.18
+    low_vol_ranging: 0.55
+    default: 0.2
+  cooldowns:
+    bear_chop: 10
+    bear_trend: 15
+    high_vol_chaos: 10
+    low_vol_ranging: 10
+    default: 5

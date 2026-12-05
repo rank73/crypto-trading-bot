@@ -1,0 +1,1 @@
+"""Research scripts package (Phase B selector, paper runners)."""

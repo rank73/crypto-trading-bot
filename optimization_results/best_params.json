@@ -1,0 +1,18 @@
+{
+  "best_params": {
+    "sl_ranging": 0.046900572225502715,
+    "tp_ranging": 0.06316575485575747,
+    "sl_strong_trend": 0.019964770026666058,
+    "tp_strong_trend": 0.1082579134057514,
+    "kelly_fraction": 0.6820910256534277,
+    "ma_short_period": 13,
+    "ma_long_period": 53,
+    "rsi_period": 8,
+    "rsi_oversold": 30.124225554078137,
+    "rsi_overbought": 70.82705722940403,
+    "macd_fast": 14,
+    "macd_slow": 18,
+    "macd_signal": 8
+  },
+  "best_score": 2.3105476131089255
+}

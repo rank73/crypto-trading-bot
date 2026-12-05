@@ -1,0 +1,19 @@
+apiVersion: 1
+
+datasources:
+  - name: GrcAPI
+    type: yesoreyeram-infinity-datasource
+    access: proxy
+    uid: grc-api
+    url: http://host.docker.internal:9104
+    isDefault: false
+    editable: true
+    jsonData:
+      tlsSkipVerify: true
+      allowedHosts:
+        - "*"
+        - http://host.docker.internal:9104
+        - https://host.docker.internal:9104
+        - host.docker.internal:9104
+        - http://127.0.0.1:9104
+        - 127.0.0.1:9104

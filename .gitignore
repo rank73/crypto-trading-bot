@@ -1,0 +1,141 @@
+# =============================================================================
+# SECRETS / PRIVATE (never commit)
+# =============================================================================
+.env
+.env.*
+!.env.example
+*.env
+*.env.local
+*.pem
+*.key
+*.p12
+secrets/
+credentials*
+*token*.txt
+
+# Local agent / editor tooling and private notes
+src/
+memory/
+.claude/
+.grok/
+.openclaude/
+.idea/
+.vscode/
+
+# Databases, logs, runtime state, coverage
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+logs/
+*.log
+*.pid
+.coverage
+.coverage.*
+htmlcov/
+data/persistence/
+data/funding/
+data/historical/
+
+# =============================================================================
+# (existing project ignores below)
+# =============================================================================
+# Secrets
+.env
+*.env.local
+
+# Database (do NOT commit live trading_bot.db)
+trading_bot.db
+*.db-shm
+*.db-wal
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Logs and temp
+*.log
+logs/
+*.tmp
+
+# OS junk
+.DS_Store
+Thumbs.db
+data/historical/
+
+# Memory (team/project memory, not for git)
+memory/
+
+# Grok Build project-specific files (skills, runtime config, etc.)
+.grok/
+
+# -----------------------------------------------------------------------------
+# Workspace pollution (Grok TUI/CLI runtime leakage)
+# The src/ directory contains the full Grok interactive CLI/TUI source.
+# It is not part of the crypto-trading-bot project and was accidentally
+# present because this checkout lives on the same encrypted volume as
+# the Grok runtime workspace. It is ~35 MB and pollutes searches, git
+# status, and the mental model of the project.
+# -----------------------------------------------------------------------------
+src/
+
+# Extra Python cruft that can accumulate during long debug sessions
+__pycache__/
+*.pyc
+*.pyo
+
+# Deprecated / old test data (kept for archaeology but should not be committed)
+trading_bot/backtester.py.deprecated
+tests/OLD/
+
+# Any additional large data or temp artifacts generated during optimization runs
+optimization_results/tmp/
+*.parquet.tmp
+*.csv.tmp
+
+# Generated large experiment / reference / replay / analysis data
+# (parquets, CSVs, replays from per-candle state, shadow, rich/Batch2 collection, empirical runs).
+# These are reproducible via scripts/ + data/historical/ (which is already ignored) and would
+# unnecessarily bloat the git history. Keep only small configs, code, and docs.
+data/analysis/
+data/per_candle_reference/
+data/per_candle_replays/
+data/shadow_reference/
+
+# -----------------------------------------------------------------------------
+# Runtime soak state & market caches (live on disk; do not commit)
+# -----------------------------------------------------------------------------
+data/persistence/
+data/funding/
+
+# Local git worktree checkouts (not git's .git/worktrees metadata)
+.worktrees/
+
+# External diagnostic-team workspace (lives beside the bot; not product source)
+diagnostic-team/
+
+# Bulk archive logs / empirical dumps (small agent-instructions may still be tracked)
+archive/empirical_intelligence_tables/
+archive/complex-matrix-*/
+
+# Experiment harness runouts (keep YAML configs + decision markdown)
+experiments/**/phase1_harness/*.csv
+experiments/**/phase1_harness/*.stdout
+experiments/**/phase1_harness/*.pid
+experiments/**/phase1_harness/*.json
+experiments/**/*.pid
+**/*.nohup.log
+
+# Regenerable multi-MB grid / ablation numeric dumps (keep YAML + summary MD)
+experiments/tp_phase_viability/mfe_grid_*.json
+experiments/tp_phase_viability/phase_viability_*.json
+experiments/ablation_upstream_*/abl_*.json
+experiments/ablation_upstream_*/matrix_data.json
+
+# Archive: keep agent-instruction snapshots only
+archive/*
+!archive/agent-instructions/
+!archive/agent-instructions/**

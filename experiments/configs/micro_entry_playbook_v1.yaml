@@ -1,0 +1,104 @@
+# RESEARCH-ONLY / CLOSED program (2026-07-22). Do NOT use as Champion SOT.
+# Risk: some files reuse paper_soak_arm=champion_bc72h_progress_dynamic → status collision.
+# See experiments/configs/LIVE.md and docs/decisions/MICRO_ENTRY_RESEARCH_FINAL.md
+# Micro Entry Playbook v1 — DRAFT (bucket → rule mapping)
+#
+# Program: docs/charters/AGENTS_MICRO_ENTRY_RESEARCH.md
+# Atlas:   logs/micro_entry_research/regime_entry_atlas.md
+# Status:  DRAFT for Phase 3 harness adoption — NOT soak-ready until S2 gate
+#
+# Economic: fee_rate 0.001 → BE 0.20% · tech-win soft 0.40% (not hard TP)
+# Path evidence: cross-source deduped labelled corpus n≈1140 (2026-07-16)
+#
+# Base: clone of capacity_v2 / champion stoch-minimal geometry; this file documents
+# intended regime entry filters. Wire into live/paper only after harness S2 pass.
+
+meta:
+  name: micro_entry_playbook_v1
+  version: "0.1.0-draft"
+  created: "2026-07-16"
+  trail_default: "OFF"  # explicit; climb overlay is separate Phase-3/4 decision
+  hard_tp_060: false    # tp060 cell failed; do not re-enable as default
+
+# ---------------------------------------------------------------------------
+# Per-regime entry policy (traceable bucket IDs from coarse/fine tables)
+# ---------------------------------------------------------------------------
+regime_entry_policy:
+  high_vol_chaos:
+    # Coarse: regime=high_vol_chaos|strategy=stochastic|side_b=LONG  n≈101 raw / strong after dedupe
+    # Fine best: ...|prior_neg|adv_yes|dh_extended_below  P(tech 60m)≈90% n=21
+    allow_strategies: [stochastic, stochrsi]
+    prefer_side: LONG
+    veto_side: []  # shorts weaker but not auto-kill at draft
+    size_mult: 1.0
+    notes: "Best path quality of all regimes; prioritize LONG stoch family."
+    bucket_ids:
+      - "regime=high_vol_chaos|strategy=stochastic|side_b=LONG"
+      - "regime=high_vol_chaos|strategy=stochastic|side_b=LONG|prior_sign=prior_neg|adverse_flag=adv_yes|dh_bucket=dh_extended_below"
+
+  low_vol_ranging:
+    # Coarse: stochrsi LONG n=58 P(tech 60m)≈67%; rsi_mean_reversion LONG n=175 ≈63%
+    # Champion concentration historically here — keep primary book
+    allow_strategies: [stochrsi, stochastic, rsi_mean_reversion]
+    prefer_side: LONG
+    veto_side: []  # SHORT stochastic coarse ~10% tech — soft veto candidate
+    soft_veto:
+      - strategy: stochastic
+        side: SHORT
+        reason: "coarse P(tech 60m) ~10% on shorts"
+    size_mult: 1.0
+    notes: "Primary economic home; prefer LONG; consider soft-veto stochastic SHORT."
+    bucket_ids:
+      - "regime=low_vol_ranging|strategy=stochrsi|side_b=LONG"
+      - "regime=low_vol_ranging|strategy=rsi_mean_reversion|side_b=LONG|prior_sign=prior_neg|adverse_flag=adv_no|dh_bucket=dh_extended_below"
+
+  bear_chop:
+    # Coarse: stochastic LONG n=100 P(tech 60m)≈39%; stochrsi LONG ≈38.5%
+    allow_strategies: [stochrsi, stochastic, atr_squeeze_breakout]
+    prefer_side: LONG
+    size_mult: 0.85
+    notes: "Path ok for BE at 60m; tech-win middling — slightly reduce size vs low_vol."
+    bucket_ids:
+      - "regime=bear_chop|strategy=stochastic|side_b=LONG"
+      - "regime=bear_chop|strategy=stochrsi|side_b=LONG"
+
+  bear_trend:
+    # Coarse: tech-win ~23% overall; SHORT stochastic ~6% — hard soft-veto shorts
+    allow_strategies: [stochrsi, stochastic, macd]
+    prefer_side: LONG
+    soft_veto:
+      - strategy: stochastic
+        side: SHORT
+        reason: "coarse P(tech 60m) ~6%"
+      - strategy: stochrsi
+        side: SHORT
+        reason: "weak path tech-win"
+    size_mult: 0.70
+    notes: "Weakest 60m tech-win; reduce allocation; LONG-only bias for Phase 3 cell."
+    bucket_ids:
+      - "regime=bear_trend|strategy=macd|side_b=LONG"
+      - "regime=bear_trend|strategy=stochastic|side_b=LONG|prior_sign=prior_neg|adverse_flag=adv_no|dh_bucket=dh_extended_below"
+
+# ---------------------------------------------------------------------------
+# Exit overlay recommendation (S4 draft — not implemented in this yaml alone)
+# ---------------------------------------------------------------------------
+exit_overlay_recommendation:
+  hard_tp_default: null
+  soft_tech_band_pct: 0.004
+  be_lock_pct: 0.002
+  policy: |
+    Once MFE path historically clears 0.40% often in high_vol/low_vol LONG buckets,
+    prefer BE-lock + optional trail after soft band — do NOT force flat at 0.60%.
+    Implement as separate config cell after entry filters alone are harness-tested.
+
+# ---------------------------------------------------------------------------
+# Phase 3 harness plan (one knob at a time)
+# ---------------------------------------------------------------------------
+harness_plan:
+  baseline_cell: "experiments/configs/paper_stoch_minimal_v1_bc72h_progress_soak_dynamic_guards.yaml"
+  capacity_ref: "experiments/configs/paper_stoch_minimal_v1_micro_15m_capacity_v2.yaml"  # worktree
+  first_knob: "regime size_mult + soft SHORT vetoes only (no exit change)"
+  s2_gate:
+    fee_adj_net_60d_min: 0
+    mean_net_per_trade_pct_min: -0.05
+    pct_tech_win_min: 30
